@@ -45,8 +45,12 @@ export function useCertificates({
       }
 
       // Apply sorting
-      const sortColumn = sortBy === 'bid_count' ? 'bid_count' : 'face_amount'
-      query = query.order(sortColumn, { ascending: false })
+      if (sortBy === 'bid_count') {
+        // For bid_count, we'll sort by the column and handle nulls in the frontend
+        query = query.order('bid_count', { ascending: false })
+      } else {
+        query = query.order('face_amount', { ascending: false })
+      }
 
       // Apply pagination
       const from = page * pageSize
@@ -60,10 +64,20 @@ export function useCertificates({
       }
 
       if (data) {
+        // Handle null bid_count values for sorting
+        let processedData = data
+        if (sortBy === 'bid_count') {
+          processedData = data.sort((a, b) => {
+            const aBidCount = a.bid_count ?? 0
+            const bBidCount = b.bid_count ?? 0
+            return bBidCount - aBidCount // High to low
+          })
+        }
+
         if (append) {
-          setCertificates(prev => [...prev, ...data])
+          setCertificates(prev => [...prev, ...processedData])
         } else {
-          setCertificates(data)
+          setCertificates(processedData)
         }
         
         setTotalCount(count || 0)

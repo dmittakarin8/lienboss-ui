@@ -1,13 +1,13 @@
 "use client"
 
-import React, { useState } from 'react'
-import { DollarSign, Users, TrendingUp, Clock, Filter, Plus, Minus, Eye } from 'lucide-react'
+import React, { useState, useEffect, useCallback } from 'react'
+import { DollarSign, Users, TrendingUp, Clock, Filter, Plus, Minus, Eye, FileText } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent } from '@/components/ui/card'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table'
-import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from '@/components/ui/select'
+import { Select, SelectTrigger, SelectContent, SelectItem } from '@/components/ui/select'
 import { useCertificates } from '@/lib/hooks/use-certificates'
 
 type SortOption = 'face_amount' | 'bid_count'
@@ -40,6 +40,26 @@ const CertificateListView: React.FC = () => {
     }).format(amount)
   }
 
+  const sortLabelMap: Record<SortOption, string> = {
+    face_amount: 'Face Amount (High → Low)',
+    bid_count: 'Bid Count (High → Low)'
+  }
+
+  const formatJurisdiction = (certificate: any) => {
+    const parts = []
+    
+    if (certificate.state) parts.push(certificate.state)
+    if (certificate.county) parts.push(certificate.county)
+    if (certificate.city) parts.push(certificate.city)
+    
+    if (parts.length === 0) {
+      if (certificate.parcel_state) parts.push(certificate.parcel_state)
+      if (certificate.parcel_city) parts.push(certificate.parcel_city)
+    }
+    
+    return parts.length > 0 ? parts.join(', ') : 'N/A'
+  }
+
   const handleFaceAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value.replace(/[^0-9]/g, '')
     setMinFaceAmount(value ? parseInt(value) : 0)
@@ -55,13 +75,22 @@ const CertificateListView: React.FC = () => {
 
   const hasActiveFilters = minFaceAmount > 0
 
-  // Infinite scroll handler
-  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
-    const { scrollTop, scrollHeight, clientHeight } = e.currentTarget
-    if (scrollHeight - scrollTop <= clientHeight * 1.5 && hasMore && !loading) {
+  const handleScroll = useCallback(() => {
+    if (loading || !hasMore) return
+
+    const scrollTop = window.scrollY
+    const windowHeight = window.innerHeight
+    const documentHeight = document.documentElement.scrollHeight
+
+    if (scrollTop + windowHeight >= documentHeight - 200) {
       loadMore()
     }
-  }
+  }, [loading, hasMore, loadMore])
+
+  useEffect(() => {
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [handleScroll])
 
   if (error) {
     return (
@@ -97,7 +126,7 @@ const CertificateListView: React.FC = () => {
 
         {/* Controls Bar */}
         <div className="bg-white rounded-lg border border-gray-200 p-6 mb-8">
-          <div className="flex flex-col lg:flex-row lg:items-end gap-6">
+          <div className="flex flex-col lg:flex-row lg:items-start gap-6">
             {/* Minimum Face Amount Filter */}
             <div className="flex-1 max-w-md">
               <label className="block text-sm font-semibold text-gray-700 mb-3">
@@ -133,15 +162,6 @@ const CertificateListView: React.FC = () => {
                   <Plus className="h-4 w-4" />
                 </Button>
               </div>
-              
-              {hasActiveFilters && (
-                <button 
-                  onClick={clearFilters} 
-                  className="text-sm text-blue-600 hover:text-blue-700 font-medium mt-2"
-                >
-                  Clear filter
-                </button>
-              )}
             </div>
 
             {/* Sort By */}
@@ -151,7 +171,7 @@ const CertificateListView: React.FC = () => {
               </label>
               <Select value={sortBy} onValueChange={(value: string) => setSortBy(value as SortOption)}>
                 <SelectTrigger className="h-10">
-                  <SelectValue />
+                  {sortLabelMap[sortBy]}
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="face_amount">Face Amount (High → Low)</SelectItem>
@@ -160,6 +180,17 @@ const CertificateListView: React.FC = () => {
               </Select>
             </div>
           </div>
+
+          {hasActiveFilters && (
+            <div className="mt-2">
+              <button 
+                onClick={clearFilters} 
+                className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+              >
+                Clear filter
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Certificates Display */}
@@ -182,72 +213,71 @@ const CertificateListView: React.FC = () => {
           <>
             {/* Desktop Table View */}
             <div className="hidden lg:block bg-white rounded-lg border border-gray-200 overflow-hidden">
-              <div className="max-h-[600px] overflow-y-auto" onScroll={handleScroll}>
-                <Table>
-                  <TableHeader>
-                    <TableRow className="bg-gray-50">
-                      <TableHead className="font-semibold text-gray-900">Cert ID</TableHead>
-                      <TableHead className="font-semibold text-gray-900">Parcel Address</TableHead>
-                      <TableHead className="font-semibold text-gray-900">Face Amount</TableHead>
-                      <TableHead className="font-semibold text-gray-900">Bid Count</TableHead>
-                      <TableHead className="font-semibold text-gray-900">Assessed Value</TableHead>
-                      <TableHead className="font-semibold text-gray-900">Status</TableHead>
-                      <TableHead className="font-semibold text-gray-900 text-right">Action</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {certificates.map((certificate, index) => (
-                      <TableRow 
-                        key={certificate.id} 
-                        className={cn(
-                          "hover:bg-gray-50 transition-colors", 
-                          index % 2 === 0 ? "bg-white" : "bg-gray-50/30"
-                        )}
-                      >
-                        <TableCell className="font-medium text-gray-900">
-                          {certificate.cert_id}
-                        </TableCell>
-                        <TableCell>
-                          <div>
-                            <p className="font-medium text-gray-900">
-                              {certificate.situs_address || 'N/A'}
-                            </p>
-                            <p className="text-sm text-gray-600">
-                              {certificate.parcel_city}, {certificate.parcel_state}
-                            </p>
-                          </div>
-                        </TableCell>
-                        <TableCell className="font-semibold text-gray-900">
-                          {formatCurrency(certificate.face_amount)}
-                        </TableCell>
-                        <TableCell className="font-medium">
-                          {certificate.bid_count || 0}
-                        </TableCell>
-                        <TableCell className="font-medium">
-                          {formatCurrency(certificate.assessed_value)}
-                        </TableCell>
-                        <TableCell>
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                            {certificate.status || 'Active'}
-                          </span>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <Button variant="secondary" size="sm">
-                            <Eye className="h-4 w-4 mr-2" />
-                            View Details
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-gray-50">
+                    <TableHead className="font-semibold text-gray-900">Cert ID</TableHead>
+                    <TableHead className="font-semibold text-gray-900">Jurisdiction</TableHead>
+                    <TableHead className="font-semibold text-gray-900">Face Amount</TableHead>
+                    <TableHead className="font-semibold text-gray-900">Bid Count</TableHead>
+                    <TableHead className="font-semibold text-gray-900">Assessed Value</TableHead>
+                    <TableHead className="font-semibold text-gray-900">Status</TableHead>
+                    <TableHead className="font-semibold text-gray-900 text-right">Action</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {certificates.map((certificate, index) => (
+                    <TableRow 
+                      key={`${certificate.id}-${index}`}
+                      className={cn(
+                        "hover:bg-gray-50 transition-colors", 
+                        index % 2 === 0 ? "bg-white" : "bg-gray-50/30"
+                      )}
+                    >
+                      <TableCell className="font-medium text-gray-900">
+                        {certificate.cert_id}
+                      </TableCell>
+                      <TableCell>
+                        <div>
+                          <p className="font-medium text-gray-900">
+                            {formatJurisdiction(certificate)}
+                          </p>
+                        </div>
+                      </TableCell>
+                      <TableCell className="font-semibold text-gray-900">
+                        {formatCurrency(certificate.face_amount)}
+                      </TableCell>
+                      <TableCell className="font-medium">
+                        {certificate.bid_count || 0}
+                      </TableCell>
+                      <TableCell className="font-medium">
+                        {formatCurrency(certificate.assessed_value)}
+                      </TableCell>
+                      <TableCell>
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                          {certificate.status || 'Active'}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          <Button variant="outline" size="sm" className="h-8 w-8 p-0">
+                            <Eye className="h-4 w-4" />
                           </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
+                          <Button variant="outline" size="sm" className="h-8 w-8 p-0">
+                            <FileText className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             </div>
 
             {/* Tablet/Mobile Card Grid */}
             <div className="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-6">
-              {certificates.map(certificate => (
-                <Card key={certificate.id} className="hover:shadow-lg transition-shadow duration-200">
+              {certificates.map((certificate, index) => (
+                <Card key={`${certificate.id}-${index}`} className="hover:shadow-lg transition-shadow duration-200">
                   <CardContent className="p-6">
                     {/* Header */}
                     <div className="flex items-start justify-between mb-4">
@@ -264,13 +294,10 @@ const CertificateListView: React.FC = () => {
                       </span>
                     </div>
 
-                    {/* Address */}
+                    {/* Jurisdiction */}
                     <div className="mb-4">
                       <p className="text-sm text-gray-900 font-medium">
-                        {certificate.situs_address || 'N/A'}
-                      </p>
-                      <p className="text-sm text-gray-600">
-                        {certificate.parcel_city}, {certificate.parcel_state}
+                        {formatJurisdiction(certificate)}
                       </p>
                     </div>
 
@@ -325,11 +352,17 @@ const CertificateListView: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Action Button */}
-                    <Button variant="secondary" className="w-full">
-                      <Eye className="h-4 w-4 mr-2" />
-                      View Details
-                    </Button>
+                    {/* Action Buttons */}
+                    <div className="flex gap-2">
+                      <Button variant="outline" size="sm" className="flex-1">
+                        <Eye className="h-4 w-4 mr-2" />
+                        Watch
+                      </Button>
+                      <Button variant="outline" size="sm" className="flex-1">
+                        <FileText className="h-4 w-4 mr-2" />
+                        Details
+                      </Button>
+                    </div>
                   </CardContent>
                 </Card>
               ))}
@@ -339,15 +372,6 @@ const CertificateListView: React.FC = () => {
             {loading && (
               <div className="flex justify-center py-8">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-              </div>
-            )}
-
-            {/* Load more button for mobile */}
-            {hasMore && !loading && (
-              <div className="flex justify-center mt-8">
-                <Button onClick={loadMore} variant="outline">
-                  Load More
-                </Button>
               </div>
             )}
           </>

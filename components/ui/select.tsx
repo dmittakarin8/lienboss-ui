@@ -54,7 +54,7 @@ const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerProps>(
       onClick={onClick}
       {...props}
     >
-      <span>{value || children}</span>
+      <span>{children ?? value}</span>
       <ChevronDown className="h-4 w-4 opacity-50" />
     </button>
   )
