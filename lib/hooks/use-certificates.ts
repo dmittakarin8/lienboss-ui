@@ -38,6 +38,7 @@ export function useCertificates({
       let query = supabase
         .from('core_certificate_details')
         .select('*', { count: 'exact' })
+        .eq('status', 'Available')
 
       // Apply filters
       if (minFaceAmount > 0) {

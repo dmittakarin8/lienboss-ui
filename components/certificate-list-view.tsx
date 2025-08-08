@@ -15,6 +15,15 @@ type SortOption = 'face_amount' | 'bid_count'
 const CertificateListView: React.FC = () => {
   const [minFaceAmount, setMinFaceAmount] = useState<number>(0)
   const [sortBy, setSortBy] = useState<SortOption>('face_amount')
+  const columnWidths = [
+    'w-[110px]', // Cert ID
+    'w-[240px]', // Jurisdiction
+    'w-[140px]', // Face Amount
+    'w-[110px]', // Bid Count
+    'w-[160px]', // Assessed Value
+    'w-[130px]', // Status
+    'w-[120px]', // Action
+  ]
 
   const {
     certificates,
@@ -213,16 +222,17 @@ const CertificateListView: React.FC = () => {
           <>
             {/* Desktop Table View */}
             <div className="hidden lg:block bg-white rounded-lg border border-gray-200 overflow-hidden">
-              <Table>
+              <Table className="table-fixed">
+                <colgroup>{columnWidths.map((w, i) => (<col key={i} className={w} />))}</colgroup>
                 <TableHeader>
                   <TableRow className="bg-gray-50">
-                    <TableHead className="font-semibold text-gray-900">Cert ID</TableHead>
-                    <TableHead className="font-semibold text-gray-900">Jurisdiction</TableHead>
-                    <TableHead className="font-semibold text-gray-900">Face Amount</TableHead>
-                    <TableHead className="font-semibold text-gray-900">Bid Count</TableHead>
-                    <TableHead className="font-semibold text-gray-900">Assessed Value</TableHead>
-                    <TableHead className="font-semibold text-gray-900">Status</TableHead>
-                    <TableHead className="font-semibold text-gray-900 text-right">Action</TableHead>
+                    <TableHead className="font-semibold text-gray-900 text-left">Cert ID</TableHead>
+                    <TableHead className="font-semibold text-gray-900 text-left">Jurisdiction</TableHead>
+                    <TableHead className="font-semibold text-gray-900 text-right">Face Amount</TableHead>
+                    <TableHead className="font-semibold text-gray-900 text-right">Bid Count</TableHead>
+                    <TableHead className="font-semibold text-gray-900 text-right">Assessed Value</TableHead>
+                    <TableHead className="font-semibold text-gray-900 text-center">Status</TableHead>
+                    <TableHead className="font-semibold text-gray-900 text-center">Action</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -234,32 +244,36 @@ const CertificateListView: React.FC = () => {
                         index % 2 === 0 ? "bg-white" : "bg-gray-50/30"
                       )}
                     >
-                      <TableCell className="font-medium text-gray-900">
+                      <TableCell className="font-medium text-gray-900 text-left whitespace-nowrap">
                         {certificate.cert_id}
                       </TableCell>
-                      <TableCell>
-                        <div>
-                          <p className="font-medium text-gray-900">
-                            {formatJurisdiction(certificate)}
-                          </p>
+                      <TableCell className="text-left">
+                        <div className="font-medium text-gray-900 truncate">
+                          {formatJurisdiction(certificate)}
                         </div>
                       </TableCell>
-                      <TableCell className="font-semibold text-gray-900">
+                      <TableCell className="font-semibold text-gray-900 text-right whitespace-nowrap">
                         {formatCurrency(certificate.face_amount)}
                       </TableCell>
-                      <TableCell className="font-medium">
+                      <TableCell className="font-medium text-right whitespace-nowrap">
                         {certificate.bid_count || 0}
                       </TableCell>
-                      <TableCell className="font-medium">
+                      <TableCell className="font-medium text-right whitespace-nowrap">
                         {formatCurrency(certificate.assessed_value)}
                       </TableCell>
-                      <TableCell>
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                          {certificate.status || 'Active'}
-                        </span>
+                      <TableCell className="text-center whitespace-nowrap">
+                        {certificate.status === 'Sold' ? (
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700">
+                            Sold
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                            Available
+                          </span>
+                        )}
                       </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex items-center justify-end gap-2">
+                      <TableCell className="text-center">
+                        <div className="inline-flex items-center justify-center gap-2">
                           <Button variant="outline" size="sm" className="h-8 w-8 p-0">
                             <Eye className="h-4 w-4" />
                           </Button>
@@ -290,7 +304,7 @@ const CertificateListView: React.FC = () => {
                         </p>
                       </div>
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 ml-3">
-                        {certificate.status || 'Active'}
+                        {certificate.status === 'Sold' ? 'Sold' : 'Available'}
                       </span>
                     </div>
 
