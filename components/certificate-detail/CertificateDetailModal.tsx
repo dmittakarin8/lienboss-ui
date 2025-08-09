@@ -89,6 +89,9 @@ export default function CertificateDetailModal({ data, variant = 'modal' as 'mod
         setIsWatching(true)
         setFeedback({ message: 'Added to watchlist', kind: 'success' })
       }
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('watchlist-changed'))
+      }
     } finally {
       setLoadingWatch(false)
     }
@@ -110,6 +113,9 @@ export default function CertificateDetailModal({ data, variant = 'modal' as 'mod
         setIsWatching(true)
       }
       setFeedback({ message: 'Notes saved', kind: 'success' })
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('watchlist-changed'))
+      }
     } finally {
       setSavingNotes(false)
     }
@@ -123,13 +129,13 @@ export default function CertificateDetailModal({ data, variant = 'modal' as 'mod
   }, [feedback])
 
   // Close helpers
+  const [isVisible, setIsVisible] = useState(true)
   const closeModal = useCallback(() => {
-    // Prefer back() so it returns to list state; fallback to push
-    try {
-      router.back()
-    } catch {
-      router.push('/certificates', { scroll: false })
-    }
+    // Hide immediately, then navigate
+    setIsVisible(false)
+    setTimeout(() => {
+      router.replace('/certificates', { scroll: false })
+    }, 0)
   }, [router])
 
   useEffect(() => {
@@ -156,11 +162,13 @@ export default function CertificateDetailModal({ data, variant = 'modal' as 'mod
 
   const Wrapper = ({ children }: { children: React.ReactNode }) => (
     variant === 'modal' ? (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={closeModal}>
-        <div className="w-full max-w-6xl rounded-xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
-          {children}
+      isVisible ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={closeModal}>
+          <div className="w-full max-w-6xl rounded-xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            {children}
+          </div>
         </div>
-      </div>
+      ) : null
     ) : (
       <div className="max-w-6xl mx-auto p-6">{children}</div>
     )
@@ -184,7 +192,7 @@ export default function CertificateDetailModal({ data, variant = 'modal' as 'mod
             </div>
             <div className="flex items-center gap-2 mb-2">
               {variant === 'modal' && (
-                <button className="p-2 rounded hover:bg-gray-100" onClick={closeModal} aria-label="Close">
+                <button type="button" className="p-2 rounded hover:bg-gray-100" onClick={closeModal} aria-label="Close">
                   <X className="h-5 w-5" />
                 </button>
               )}

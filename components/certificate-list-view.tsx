@@ -44,6 +44,7 @@ const CertificateListView: React.FC = () => {
   })
 
   const { setCertificateIds } = useCertificatesList()
+  const [watchedIds, setWatchedIds] = useState<Set<string>>(new Set())
 
   const formatCurrency = (amount: number | null) => {
     if (amount === null) return 'N/A'
@@ -116,6 +117,19 @@ const CertificateListView: React.FC = () => {
   // and to facilitate authenticated actions when needed
   const { session } = useSession()
   const supabaseWithAuth = useMemo(() => createSupabaseClientWithAccessToken(() => session?.getToken() ?? null), [session])
+
+  // Load user's watchlist to highlight eyes
+  useEffect(() => {
+    let ignore = false
+    async function load() {
+      const { data } = await supabaseWithAuth.from('user_watchlist').select('certificate_details_id')
+      if (!ignore && data) setWatchedIds(new Set(data.map(r => r.certificate_details_id)))
+    }
+    load()
+    const handler = () => load()
+    window.addEventListener('watchlist-changed', handler as any)
+    return () => { ignore = true; window.removeEventListener('watchlist-changed', handler as any) }
+  }, [supabaseWithAuth])
 
   if (error) {
     return (
@@ -290,8 +304,8 @@ const CertificateListView: React.FC = () => {
                       </TableCell>
                       <TableCell className="text-center">
                         <div className="inline-flex items-center justify-center gap-2">
-                          <Button variant="outline" size="sm" className="h-8 w-8 p-0">
-                            <Eye className="h-4 w-4" />
+                          <Button variant={watchedIds.has(certificate.id) ? 'default' : 'outline'} size="sm" className="h-8 w-8 p-0">
+                            <Eye className={`h-4 w-4 ${watchedIds.has(certificate.id) ? 'text-white' : ''}`} />
                           </Button>
                           <Link href={`/certificates/${certificate.id}`} scroll={false} prefetch={false}>
                             <Button variant="outline" size="sm" className="h-8 w-8 p-0">
