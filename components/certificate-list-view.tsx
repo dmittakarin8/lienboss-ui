@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import { DollarSign, Users, TrendingUp, Clock, Filter, Plus, Minus, Eye, FileText } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -9,6 +9,10 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table'
 import { Select, SelectTrigger, SelectContent, SelectItem } from '@/components/ui/select'
 import { useCertificates } from '@/lib/hooks/use-certificates'
+import { useCertificatesList } from '@/components/providers/CertificatesListProvider'
+import Link from 'next/link'
+import { useSession } from '@clerk/nextjs'
+import { createSupabaseClientWithAccessToken } from '@/lib/supabase-client'
 
 type SortOption = 'face_amount' | 'bid_count'
 
@@ -38,6 +42,8 @@ const CertificateListView: React.FC = () => {
     sortBy,
     pageSize: 50
   })
+
+  const { setCertificateIds } = useCertificatesList()
 
   const formatCurrency = (amount: number | null) => {
     if (amount === null) return 'N/A'
@@ -100,6 +106,16 @@ const CertificateListView: React.FC = () => {
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [handleScroll])
+
+  // Keep provider updated with current list of IDs for next/prev in modal
+  useEffect(() => {
+    setCertificateIds(certificates.map(c => c.id))
+  }, [certificates, setCertificateIds])
+
+  // Provide list of certificate IDs to enable next/prev in modal later
+  // and to facilitate authenticated actions when needed
+  const { session } = useSession()
+  const supabaseWithAuth = useMemo(() => createSupabaseClientWithAccessToken(() => session?.getToken() ?? null), [session])
 
   if (error) {
     return (
@@ -277,9 +293,11 @@ const CertificateListView: React.FC = () => {
                           <Button variant="outline" size="sm" className="h-8 w-8 p-0">
                             <Eye className="h-4 w-4" />
                           </Button>
-                          <Button variant="outline" size="sm" className="h-8 w-8 p-0">
-                            <FileText className="h-4 w-4" />
-                          </Button>
+                          <Link href={`/certificates/${certificate.id}`} scroll={false} prefetch={false}>
+                            <Button variant="outline" size="sm" className="h-8 w-8 p-0">
+                              <FileText className="h-4 w-4" />
+                            </Button>
+                          </Link>
                         </div>
                       </TableCell>
                     </TableRow>

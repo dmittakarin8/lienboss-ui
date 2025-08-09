@@ -1,0 +1,323 @@
+"use client"
+
+import React, { useEffect, useMemo, useState, useCallback } from "react"
+import { useRouter } from "next/navigation"
+import Link from "next/link"
+import { Button } from "@/components/ui/button"
+import { Eye, EyeOff, X, ArrowLeft, ArrowRight, ExternalLink, DollarSign, TrendingUp, Users } from "lucide-react"
+import { useSession, useUser } from "@clerk/nextjs"
+import { createSupabaseClientWithAccessToken } from "@/lib/supabase-client"
+import { useCertificatesList } from "@/components/providers/CertificatesListProvider"
+
+export type CertificateDetailData = {
+  id: string
+  cert_id: string
+  state: string | null
+  county: string | null
+  city: string | null
+  face_amount: number | null
+  bid_count: number | null
+  assessed_value: number | null
+  valuation_land: number | null
+  valuation_building: number | null
+  valuation_total: number | null
+  situs_address: string | null
+  parcel_id: string | null
+  tax_year: number | null
+  auction_year: number | null
+  owner_name: string | null
+  legal_description: string | null
+  status: string | null
+  source_url: string | null
+  vendor_platform: string | null
+}
+
+function formatCurrency(amount: number | null) {
+  if (amount === null || amount === undefined) return "N/A"
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(amount)
+}
+
+export default function CertificateDetailModal({ data, variant = 'modal' as 'modal' | 'page' }: { data: CertificateDetailData, variant?: 'modal' | 'page' }) {
+  const router = useRouter()
+  const { session } = useSession()
+  const { isSignedIn } = useUser()
+  const supabase = useMemo(() => createSupabaseClientWithAccessToken(() => session?.getToken() ?? null), [session])
+
+  const { certificateIds } = useCertificatesList()
+  const [isWatching, setIsWatching] = useState<boolean>(false)
+  const [notes, setNotes] = useState<string>("")
+  const [loadingWatch, setLoadingWatch] = useState(false)
+  const [savingNotes, setSavingNotes] = useState(false)
+  const [feedback, setFeedback] = useState<{ message: string; kind: 'success' | 'error' } | null>(null)
+
+  // Fetch watch status and notes for this certificate
+  useEffect(() => {
+    let ignore = false
+    async function load() {
+      if (!isSignedIn) return
+      const { data: rows, error } = await supabase
+        .from("user_watchlist")
+        .select("id, notes")
+        .eq("certificate_details_id", data.id)
+        .limit(1)
+      if (error) return
+      if (ignore) return
+      setIsWatching(!!rows && rows.length > 0)
+      setNotes(rows && rows.length > 0 ? rows[0].notes ?? "" : "")
+    }
+    load()
+    return () => {
+      ignore = true
+    }
+  }, [data.id, isSignedIn, supabase])
+
+  async function toggleWatch() {
+    if (!isSignedIn) return
+    setLoadingWatch(true)
+    try {
+      if (isWatching) {
+        await supabase.from("user_watchlist").delete().eq("certificate_details_id", data.id)
+        setIsWatching(false)
+        setFeedback({ message: 'Removed from watchlist', kind: 'success' })
+      } else {
+        await supabase.from("user_watchlist").insert({ certificate_details_id: data.id, notes: notes || null })
+        setIsWatching(true)
+        setFeedback({ message: 'Added to watchlist', kind: 'success' })
+      }
+    } finally {
+      setLoadingWatch(false)
+    }
+  }
+
+  async function saveNotes() {
+    if (!isSignedIn) return
+    setSavingNotes(true)
+    try {
+      if (isWatching) {
+        await supabase
+          .from("user_watchlist")
+          .update({ notes })
+          .eq("certificate_details_id", data.id)
+      } else {
+        await supabase
+          .from("user_watchlist")
+          .insert({ certificate_details_id: data.id, notes })
+        setIsWatching(true)
+      }
+      setFeedback({ message: 'Notes saved', kind: 'success' })
+    } finally {
+      setSavingNotes(false)
+    }
+  }
+
+  // Auto-hide feedback
+  useEffect(() => {
+    if (!feedback) return
+    const t = setTimeout(() => setFeedback(null), 2000)
+    return () => clearTimeout(t)
+  }, [feedback])
+
+  // Close helpers
+  const closeModal = useCallback(() => {
+    // Prefer back() so it returns to list state; fallback to push
+    try {
+      router.back()
+    } catch {
+      router.push('/certificates', { scroll: false })
+    }
+  }, [router])
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') closeModal()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [closeModal])
+
+  const index = certificateIds.indexOf(data.id)
+  const canPrev = index > 0
+  const canNext = index >= 0 && index < certificateIds.length - 1
+  function goPrev() {
+    if (!canPrev) return
+    router.push(`/certificates/${certificateIds[index - 1]}`, { scroll: false })
+  }
+  function goNext() {
+    if (!canNext) return
+    router.push(`/certificates/${certificateIds[index + 1]}`, { scroll: false })
+  }
+
+  const jurisdiction = [data.state, data.county, data.city].filter(Boolean).join(", ") || "N/A"
+
+  const Wrapper = ({ children }: { children: React.ReactNode }) => (
+    variant === 'modal' ? (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={closeModal}>
+        <div className="w-full max-w-6xl rounded-xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          {children}
+        </div>
+      </div>
+    ) : (
+      <div className="max-w-6xl mx-auto p-6">{children}</div>
+    )
+  )
+
+  // Collapsible legal description
+  const [showFullLegal, setShowFullLegal] = useState(false)
+  const legalPreview = (data.legal_description || 'N/A')
+  const legalShort = legalPreview && legalPreview.length > 280 ? legalPreview.slice(0, 280) + '…' : legalPreview
+
+  return (
+    <Wrapper>
+      {/* Header */}
+      <div className="border-b p-6">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 text-xs text-gray-500 mb-2">
+              <Link href="/certificates" className="hover:underline">Certificates</Link>
+              <span>/</span>
+              <span>{data.cert_id}</span>
+            </div>
+            <div className="flex items-center gap-2 mb-2">
+              {variant === 'modal' && (
+                <button className="p-2 rounded hover:bg-gray-100" onClick={closeModal} aria-label="Close">
+                  <X className="h-5 w-5" />
+                </button>
+              )}
+              <h1 className="text-2xl font-bold tracking-tight">Tax Lien Certificate</h1>
+              <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700">Active Certificate</span>
+            </div>
+            <div className="text-sm text-gray-600 mb-3 truncate">
+              {data.situs_address || jurisdiction}
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="px-2 py-1 rounded bg-gray-100 text-gray-700">{data.cert_id}</span>
+              {data.vendor_platform && <span className="px-2 py-1 rounded bg-gray-100 text-gray-700">{data.vendor_platform}</span>}
+              <span className="px-2 py-1 rounded bg-gray-100 text-gray-700">Yield N/A</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            {variant === 'modal' && (
+              <>
+                <Button variant="outline" size="sm" onClick={goPrev} disabled={!canPrev}>
+                  <ArrowLeft className="h-4 w-4 mr-1" /> Prev
+                </Button>
+                <Button variant="outline" size="sm" onClick={goNext} disabled={!canNext}>
+                  Next <ArrowRight className="h-4 w-4 ml-1" />
+                </Button>
+              </>
+            )}
+            <Button size="sm" onClick={toggleWatch} disabled={loadingWatch}>
+              {isWatching ? <Eye className="h-4 w-4 mr-2" /> : <EyeOff className="h-4 w-4 mr-2" />}
+              {isWatching ? 'Watching' : 'Add to Watchlist'}
+            </Button>
+            {data.source_url && (
+              <Link href={data.source_url} target="_blank" rel="noreferrer" className="inline-flex items-center text-sm text-blue-600 px-3 py-2 border rounded">
+                <ExternalLink className="h-4 w-4 mr-1" /> View Source
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Feedback */}
+      {feedback && (
+        <div className={`mx-6 mt-3 text-sm rounded p-2 ${feedback.kind === 'success' ? 'bg-green-50 text-green-800 border border-green-200' : 'bg-red-50 text-red-800 border border-red-200'}`}>
+          {feedback.message}
+        </div>
+      )}
+
+      {/* Metric Cards */}
+      <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="rounded-2xl p-5 shadow-sm ring-1 ring-green-200/60 bg-gradient-to-br from-green-50 to-white">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-semibold text-green-700">Face Amount</span>
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-green-100 text-green-700"><DollarSign className="h-4 w-4" /></span>
+          </div>
+          <div className="text-2xl font-extrabold tracking-tight text-gray-900">{formatCurrency(data.face_amount)}</div>
+        </div>
+        <div className="rounded-2xl p-5 shadow-sm ring-1 ring-blue-200/60 bg-gradient-to-br from-blue-50 to-white">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-semibold text-blue-700">Assessed Value</span>
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-blue-100 text-blue-700"><TrendingUp className="h-4 w-4" /></span>
+          </div>
+          <div className="text-2xl font-extrabold tracking-tight text-gray-900">{formatCurrency(data.assessed_value)}</div>
+        </div>
+        <div className="rounded-2xl p-5 shadow-sm ring-1 ring-purple-200/60 bg-gradient-to-br from-purple-50 to-white">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-semibold text-purple-700">Active Bids</span>
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-purple-100 text-purple-700"><Users className="h-4 w-4" /></span>
+          </div>
+          <div className="text-2xl font-extrabold tracking-tight text-gray-900">{data.bid_count ?? 0}</div>
+        </div>
+      </div>
+
+      {/* Main grid */}
+      <div className="px-6 pb-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-6">
+          <div className="rounded-2xl border p-5 shadow-sm">
+            <h3 className="text-sm font-semibold text-gray-700 mb-3">Property Information</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div>
+                <div className="text-gray-500">Property Address</div>
+                <div className="font-medium break-words">{data.situs_address ?? 'N/A'}</div>
+              </div>
+              <div>
+                <div className="text-gray-500">Parcel ID</div>
+                <div className="font-medium">{data.parcel_id ?? 'N/A'}</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border p-5 shadow-sm">
+            <h3 className="text-sm font-semibold text-gray-700 mb-3">Legal Description</h3>
+            <div className="text-sm whitespace-pre-wrap bg-gray-50 border rounded p-3 max-h-48 overflow-auto">
+              {showFullLegal ? legalPreview : legalShort}
+            </div>
+            {legalPreview && legalPreview.length > 280 && (
+              <button className="text-sm text-blue-600 mt-2" onClick={() => setShowFullLegal(v => !v)}>
+                {showFullLegal ? 'Show less' : 'Show more'}
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="space-y-6">
+          <div className="rounded-2xl border p-5 shadow-sm">
+            <h3 className="text-sm font-semibold text-gray-700 mb-3">Owner Details</h3>
+            <div className="text-sm">
+              <div className="text-gray-500">Owner Name</div>
+              <div className="font-medium">{data.owner_name ?? 'N/A'}</div>
+            </div>
+          </div>
+          <div className="rounded-2xl border p-5 shadow-sm">
+            <h3 className="text-sm font-semibold text-gray-700 mb-3">Investment Insights</h3>
+            <div className="text-sm space-y-2">
+              <div className="flex justify-between"><span className="text-gray-500">Certificate ID</span><span className="font-medium">{data.cert_id}</span></div>
+              <div className="flex justify-between"><span className="text-gray-500">Potential Yield</span><span className="font-medium">N/A</span></div>
+              <div className="flex justify-between"><span className="text-gray-500">Bid Activity</span><span className="font-medium">{(data.bid_count ?? 0)} bids</span></div>
+            </div>
+          </div>
+          <div className="rounded-2xl border p-5 shadow-sm">
+            <div className="mb-2 text-sm font-medium">Notes</div>
+            <textarea
+              className="w-full border rounded p-2 text-sm min-h-[120px]"
+              placeholder="Add notes..."
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+            <div className="mt-2 flex justify-end">
+              <Button size="sm" onClick={saveNotes} disabled={savingNotes}>{savingNotes ? 'Saving...' : 'Save notes'}</Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Wrapper>
+  )
+}
+
+
