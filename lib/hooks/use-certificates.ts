@@ -47,8 +47,8 @@ export function useCertificates({
 
       // Apply sorting
       if (sortBy === 'bid_count') {
-        // For bid_count, we'll sort by the column and handle nulls in the frontend
-        query = query.order('bid_count', { ascending: false })
+        // Server-side: push NULL bid_count to the bottom while sorting high -> low
+        query = query.order('bid_count', { ascending: false, nullsFirst: false })
       } else {
         query = query.order('face_amount', { ascending: false })
       }
@@ -65,7 +65,7 @@ export function useCertificates({
       }
 
       if (data) {
-        // Handle null bid_count values for sorting
+        // Optional client-side stabilization in case of driver differences
         let processedData = data
         if (sortBy === 'bid_count') {
           processedData = data.sort((a, b) => {
