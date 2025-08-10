@@ -179,6 +179,16 @@ export default function CertificateDetailModal({ data, variant = 'modal' as 'mod
   const legalPreview = (data.legal_description || 'N/A')
   const legalShort = legalPreview && legalPreview.length > 280 ? legalPreview.slice(0, 280) + '…' : legalPreview
 
+  // Only use the origin (base domain) for the source link
+  const sourceHref = useMemo(() => {
+    if (!data.source_url) return null
+    try {
+      return new URL(data.source_url).origin
+    } catch {
+      return data.source_url
+    }
+  }, [data.source_url])
+
   return (
     <Wrapper>
       {/* Header */}
@@ -208,26 +218,28 @@ export default function CertificateDetailModal({ data, variant = 'modal' as 'mod
               <span className="px-2 py-1 rounded bg-gray-100 text-gray-700">Yield N/A</span>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-col items-end gap-2">
             {variant === 'modal' && (
-              <>
+              <div className="flex items-center gap-2">
                 <Button variant="outline" size="sm" onClick={goPrev} disabled={!canPrev}>
                   <ArrowLeft className="h-4 w-4 mr-1" /> Prev
                 </Button>
                 <Button variant="outline" size="sm" onClick={goNext} disabled={!canNext}>
                   Next <ArrowRight className="h-4 w-4 ml-1" />
                 </Button>
-              </>
+              </div>
             )}
-            <Button size="sm" onClick={toggleWatch} disabled={loadingWatch}>
-              {isWatching ? <Eye className="h-4 w-4 mr-2" /> : <EyeOff className="h-4 w-4 mr-2" />}
-              {isWatching ? 'Watching' : 'Add to Watchlist'}
-            </Button>
-            {data.source_url && (
-              <Link href={data.source_url} target="_blank" rel="noreferrer" className="inline-flex items-center text-sm text-blue-600 px-3 py-2 border rounded">
-                <ExternalLink className="h-4 w-4 mr-1" /> View Source
-              </Link>
-            )}
+            <div className="flex items-center gap-2">
+              <Button size="sm" onClick={toggleWatch} disabled={loadingWatch}>
+                {isWatching ? <Eye className="h-4 w-4 mr-2" /> : <EyeOff className="h-4 w-4 mr-2" />}
+                {isWatching ? 'Watching' : 'Add to Watchlist'}
+              </Button>
+              {sourceHref && (
+                <Link href={sourceHref} target="_blank" rel="noreferrer" className="inline-flex items-center text-sm text-blue-600 px-3 py-2 border rounded">
+                  <ExternalLink className="h-4 w-4 mr-1" /> View Source
+                </Link>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -240,22 +252,22 @@ export default function CertificateDetailModal({ data, variant = 'modal' as 'mod
       )}
 
       {/* Metric Cards */}
-      <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="rounded-2xl p-5 shadow-sm ring-1 ring-green-200/60 bg-gradient-to-br from-green-50 to-white">
+      <div className="p-6 grid grid-cols-1 md:grid-cols-5 gap-4">
+        <div className="rounded-2xl p-5 shadow-sm ring-1 ring-green-200/60 bg-gradient-to-br from-green-50 to-white md:col-span-2">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-semibold text-green-700">Face Amount</span>
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-green-100 text-green-700"><DollarSign className="h-4 w-4" /></span>
           </div>
           <div className="text-2xl font-extrabold tracking-tight text-gray-900">{formatCurrency(data.face_amount)}</div>
         </div>
-        <div className="rounded-2xl p-5 shadow-sm ring-1 ring-blue-200/60 bg-gradient-to-br from-blue-50 to-white">
+        <div className="rounded-2xl p-5 shadow-sm ring-1 ring-blue-200/60 bg-gradient-to-br from-blue-50 to-white md:col-span-2">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-semibold text-blue-700">Assessed Value</span>
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-blue-100 text-blue-700"><TrendingUp className="h-4 w-4" /></span>
           </div>
           <div className="text-2xl font-extrabold tracking-tight text-gray-900">{formatCurrency(data.assessed_value)}</div>
         </div>
-        <div className="rounded-2xl p-5 shadow-sm ring-1 ring-purple-200/60 bg-gradient-to-br from-purple-50 to-white">
+        <div className="rounded-2xl p-5 shadow-sm ring-1 ring-purple-200/60 bg-gradient-to-br from-purple-50 to-white md:col-span-1">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-semibold text-purple-700">Active Bids</span>
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-purple-100 text-purple-700"><Users className="h-4 w-4" /></span>
@@ -264,63 +276,48 @@ export default function CertificateDetailModal({ data, variant = 'modal' as 'mod
         </div>
       </div>
 
-      {/* Main grid */}
-      <div className="px-6 pb-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
-          <div className="rounded-2xl border p-5 shadow-sm">
-            <h3 className="text-sm font-semibold text-gray-700 mb-3">Property Information</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-              <div>
-                <div className="text-gray-500">Property Address</div>
-                <div className="font-medium break-words">{data.situs_address ?? 'N/A'}</div>
-              </div>
-              <div>
-                <div className="text-gray-500">Parcel ID</div>
-                <div className="font-medium">{data.parcel_id ?? 'N/A'}</div>
-              </div>
+      {/* Main content: full-width cards */}
+      <div className="px-6 pb-6 space-y-6">
+        <div className="rounded-2xl border p-5 shadow-sm">
+          <h3 className="text-sm font-semibold text-gray-700 mb-3">Property Information</h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div>
+              <div className="text-gray-500">Property Address</div>
+              <div className="font-medium break-words">{data.situs_address ?? 'N/A'}</div>
             </div>
-          </div>
-
-          <div className="rounded-2xl border p-5 shadow-sm">
-            <h3 className="text-sm font-semibold text-gray-700 mb-3">Legal Description</h3>
-            <div className="text-sm whitespace-pre-wrap bg-gray-50 border rounded p-3 max-h-48 overflow-auto">
-              {showFullLegal ? legalPreview : legalShort}
+            <div>
+              <div className="text-gray-500">Parcel ID</div>
+              <div className="font-medium">{data.parcel_id ?? 'N/A'}</div>
             </div>
-            {legalPreview && legalPreview.length > 280 && (
-              <button className="text-sm text-blue-600 mt-2" onClick={() => setShowFullLegal(v => !v)}>
-                {showFullLegal ? 'Show less' : 'Show more'}
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div className="space-y-6">
-          <div className="rounded-2xl border p-5 shadow-sm">
-            <h3 className="text-sm font-semibold text-gray-700 mb-3">Owner Details</h3>
-            <div className="text-sm">
+            <div>
               <div className="text-gray-500">Owner Name</div>
               <div className="font-medium">{data.owner_name ?? 'N/A'}</div>
             </div>
           </div>
-          <div className="rounded-2xl border p-5 shadow-sm">
-            <h3 className="text-sm font-semibold text-gray-700 mb-3">Investment Insights</h3>
-            <div className="text-sm space-y-2">
-              <div className="flex justify-between"><span className="text-gray-500">Certificate ID</span><span className="font-medium">{data.cert_id}</span></div>
-              <div className="flex justify-between"><span className="text-gray-500">Potential Yield</span><span className="font-medium">N/A</span></div>
-              <div className="flex justify-between"><span className="text-gray-500">Bid Activity</span><span className="font-medium">{(data.bid_count ?? 0)} bids</span></div>
-            </div>
+        </div>
+
+        <div className="rounded-2xl border p-5 shadow-sm">
+          <h3 className="text-sm font-semibold text-gray-700 mb-3">Legal Description</h3>
+          <div className="text-sm whitespace-pre-wrap bg-gray-50 border rounded p-3 max-h-48 overflow-auto">
+            {showFullLegal ? legalPreview : legalShort}
           </div>
-          <div className="rounded-2xl border p-5 shadow-sm">
-            <div className="mb-2 text-sm font-medium">Notes</div>
-            <textarea
-              className="w-full border rounded p-2 text-sm min-h-[120px]"
-              placeholder="Add notes..."
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-            />
-            <div className="mt-2 flex justify-end">
-              <Button size="sm" onClick={saveNotes} disabled={savingNotes}>{savingNotes ? 'Saving...' : 'Save notes'}</Button>
-            </div>
+          {legalPreview && legalPreview.length > 280 && (
+            <button className="text-sm text-blue-600 mt-2" onClick={() => setShowFullLegal(v => !v)}>
+              {showFullLegal ? 'Show less' : 'Show more'}
+            </button>
+          )}
+        </div>
+
+        <div className="rounded-2xl border p-5 shadow-sm">
+          <div className="mb-2 text-sm font-medium">Notes</div>
+          <textarea
+            className="w-full border rounded p-2 text-sm min-h-[120px]"
+            placeholder="Add notes..."
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+          />
+          <div className="mt-2 flex justify-end">
+            <Button size="sm" onClick={saveNotes} disabled={savingNotes}>{savingNotes ? 'Saving...' : 'Save notes'}</Button>
           </div>
         </div>
       </div>
