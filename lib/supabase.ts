@@ -31,6 +31,8 @@ export interface CertificateDetails {
   state: string | null
   county: string | null
   city: string | null
+  total_face_amount_outstanding: number | null
+  group_years_count: number | null
 }
 
 export interface UserWatchlist {
