@@ -11,13 +11,14 @@ import { Select, SelectTrigger, SelectContent, SelectItem } from '@/components/u
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { useCertificates } from '@/lib/hooks/use-certificates'
 import { useCertificatesList } from '@/components/providers/CertificatesListProvider'
-import Link from 'next/link'
 import { useSession } from '@clerk/nextjs'
 import { createSupabaseClientWithAccessToken } from '@/lib/supabase-client'
+import { useRouter } from 'next/navigation'
 
 type SortOption = 'face_amount' | 'bid_count'
 
 const CertificateListView: React.FC = () => {
+  const router = useRouter()
   const [minFaceAmount, setMinFaceAmount] = useState<number>(0)
   const [sortBy, setSortBy] = useState<SortOption>('face_amount')
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set())
@@ -358,14 +359,26 @@ const CertificateListView: React.FC = () => {
                             </TableCell>
                             <TableCell className="text-center">
                               <div className="inline-flex items-center justify-center gap-2">
-                                <Button variant={watchedIds.has(certificate.id) ? 'default' : 'outline'} size="sm" className="h-8 w-8 p-0">
+                                <Button 
+                                  variant={watchedIds.has(certificate.id) ? 'default' : 'outline'} 
+                                  size="sm" 
+                                  className="h-8 w-8 p-0"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
                                   <Eye className={`h-4 w-4 ${watchedIds.has(certificate.id) ? 'text-white' : ''}`} />
                                 </Button>
-                                <Link href={`/certificates/${certificate.id}`} scroll={false} prefetch={false}>
-                                  <Button variant="outline" size="sm" className="h-8 w-8 p-0">
-                                    <FileText className="h-4 w-4" />
-                                  </Button>
-                                </Link>
+                                <Button 
+                                  variant="outline" 
+                                  size="sm" 
+                                  className="h-8 w-8 p-0"
+                                  onClick={(e) => {
+                                    e.stopPropagation()
+                                    // Force fresh navigation by adding timestamp to prevent modal state issues
+                                    router.push(`/certificates/${certificate.id}?t=${Date.now()}`)
+                                  }}
+                                >
+                                  <FileText className="h-4 w-4" />
+                                </Button>
                               </div>
                             </TableCell>
                           </TableRow>
@@ -575,11 +588,18 @@ const CertificateListView: React.FC = () => {
                           <Button variant={watchedIds.has(certificate.id) ? 'default' : 'outline'} size="sm" className="h-8 w-8 p-0">
                             <Eye className={`h-4 w-4 ${watchedIds.has(certificate.id) ? 'text-white' : ''}`} />
                           </Button>
-                          <Link href={`/certificates/${certificate.id}`} scroll={false} prefetch={false}>
-                            <Button variant="outline" size="sm" className="h-8 w-8 p-0">
-                              <FileText className="h-4 w-4" />
-                            </Button>
-                          </Link>
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="h-8 w-8 p-0"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              // Force fresh navigation by adding timestamp to prevent modal state issues
+                              router.push(`/certificates/${certificate.id}?t=${Date.now()}`)
+                            }}
+                          >
+                            <FileText className="h-4 w-4" />
+                          </Button>
                         </div>
                       </div>
                     </CardContent>

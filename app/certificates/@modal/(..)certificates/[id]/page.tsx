@@ -39,7 +39,7 @@ export default async function CertificateModalPage({ params }: { params: Promise
 
   if (!data) notFound()
 
-  return <CertificateDetailModal data={data as any} />
+  return <CertificateDetailModal key={id} data={data as any} />
 }
 
 

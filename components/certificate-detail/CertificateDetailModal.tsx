@@ -125,6 +125,23 @@ export default function CertificateDetailModal({ data, variant = 'modal' as 'mod
     }
   }
 
+  // Cleanup effect for modal unmounting
+  useEffect(() => {
+    return () => {
+      // Cleanup when component unmounts
+      setIsVisible(false)
+      setShowFullLegal(false)
+      setFeedback(null)
+    }
+  }, [])
+
+  // Reset modal state when data changes (different certificate selected)
+  useEffect(() => {
+    setIsVisible(true)
+    setShowFullLegal(false)
+    setFeedback(null)
+  }, [data.id])
+
   // Auto-hide feedback
   useEffect(() => {
     if (!feedback) return
@@ -135,11 +152,17 @@ export default function CertificateDetailModal({ data, variant = 'modal' as 'mod
   // Close helpers
   const [isVisible, setIsVisible] = useState(true)
   const closeModal = useCallback(() => {
-    // Hide immediately, then navigate
+    // Hide immediately, then navigate back
     setIsVisible(false)
     setTimeout(() => {
-      router.replace('/certificates', { scroll: false })
-    }, 0)
+      // Use router.back() to ensure proper modal cleanup
+      if (window.history.length > 1) {
+        router.back()
+      } else {
+        // Fallback to replace if no history
+        router.replace('/certificates', { scroll: false })
+      }
+    }, 150) // Slightly longer delay for smooth transition
   }, [router])
 
   useEffect(() => {
@@ -155,10 +178,18 @@ export default function CertificateDetailModal({ data, variant = 'modal' as 'mod
   const canNext = index >= 0 && index < certificateIds.length - 1
   function goPrev() {
     if (!canPrev) return
+    // Reset modal state before navigation
+    setIsVisible(true)
+    setShowFullLegal(false)
+    setFeedback(null)
     router.push(`/certificates/${certificateIds[index - 1]}`, { scroll: false })
   }
   function goNext() {
     if (!canNext) return
+    // Reset modal state before navigation
+    setIsVisible(true)
+    setShowFullLegal(false)
+    setFeedback(null)
     router.push(`/certificates/${certificateIds[index + 1]}`, { scroll: false })
   }
 
