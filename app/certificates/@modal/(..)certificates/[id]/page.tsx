@@ -6,7 +6,34 @@ export default async function CertificateModalPage({ params }: { params: Promise
   const { id } = await params
   const { data } = await supabase
     .from("core_certificate_details")
-    .select("*")
+    .select(`
+      id,
+      cert_id,
+      parcel_id,
+      auction_year,
+      situs_address,
+      parcel_zip,
+      parcel_city,
+      parcel_state,
+      assessed_value,
+      face_amount,
+      owner_name,
+      status,
+      bid_count,
+      valuation_land,
+      valuation_building,
+      valuation_total,
+      legal_description,
+      source_url,
+      created_at,
+      tax_year,
+      vendor_platform,
+      state,
+      county,
+      city,
+      total_face_amount_outstanding,
+      group_years_count
+    `)
     .eq("id", id)
     .single()
 

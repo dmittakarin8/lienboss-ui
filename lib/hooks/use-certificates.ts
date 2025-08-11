@@ -37,7 +37,34 @@ export function useCertificates({
       // Build the query
       let query = supabase
         .from('core_certificate_details')
-        .select('*', { count: 'exact' })
+        .select(`
+          id,
+          cert_id,
+          parcel_id,
+          auction_year,
+          situs_address,
+          parcel_zip,
+          parcel_city,
+          parcel_state,
+          assessed_value,
+          face_amount,
+          owner_name,
+          status,
+          bid_count,
+          valuation_land,
+          valuation_building,
+          valuation_total,
+          legal_description,
+          source_url,
+          created_at,
+          tax_year,
+          vendor_platform,
+          state,
+          county,
+          city,
+          total_face_amount_outstanding,
+          group_years_count
+        `, { count: 'exact' })
         .eq('status', 'Available')
 
       // Apply filters

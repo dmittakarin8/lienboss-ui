@@ -21,15 +21,15 @@ const CertificateListView: React.FC = () => {
   const [minFaceAmount, setMinFaceAmount] = useState<number>(0)
   const [sortBy, setSortBy] = useState<SortOption>('face_amount')
   const columnWidths = [
-    'w-[110px]', // Cert ID
-    'w-[240px]', // Parcel Address
-    'w-[140px]', // Face Amount
-    'w-[160px]', // Total Outstanding
-    'w-[140px]', // Number of Certs
-    'w-[110px]', // Bid Count
-    'w-[160px]', // Assessed Value
-    'w-[130px]', // Status
-    'w-[120px]', // Action
+    'w-[140px]',  // Cert ID - wider for better readability
+    'w-[300px]',  // Parcel Address - maximize for two-line addresses
+    'w-[160px]',  // Face Amount - full currency width
+    'w-[180px]',  // Total Outstanding - full currency width
+    'w-[140px]',  // Number of Certs - comfortable for pill display
+    'w-[120px]',  // Bid Count - adequate for numbers
+    'w-[180px]',  // Assessed Value - full currency width
+    'w-[140px]',  // Status - comfortable for status pills
+    'w-[120px]',  // Action - adequate for two buttons
   ]
 
   const {
@@ -148,7 +148,7 @@ const CertificateListView: React.FC = () => {
   return (
     <TooltipProvider>
       <div className="min-h-screen bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
           {/* Header */}
           <header className="mb-8">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -254,115 +254,117 @@ const CertificateListView: React.FC = () => {
           ) : (
             <>
               {/* Desktop Table View */}
-              <div className="hidden lg:block bg-white rounded-lg border border-gray-200 overflow-hidden">
-                <Table className="table-fixed">
-                  <colgroup>{columnWidths.map((w, i) => (<col key={i} className={w} />))}</colgroup>
-                  <TableHeader>
-                    <TableRow className="bg-gray-50">
-                      <TableHead className="font-semibold text-gray-900 text-left">Cert ID</TableHead>
-                      <TableHead className="font-semibold text-gray-900 text-left">Parcel Address</TableHead>
-                      <TableHead className="font-semibold text-gray-900 text-right">Face Amount</TableHead>
-                      <TableHead className="font-semibold text-gray-900 text-right">
-                        <Tooltip>
-                          <TooltipTrigger className="cursor-help inline-flex items-center gap-1 hover:text-blue-600 transition-colors">
-                            Total Outstanding
-                            <HelpCircle className="w-4 h-4 text-gray-400 hover:text-blue-600" />
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>Sum of all lien face amounts recorded for this parcel across all tax years.</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TableHead>
-                      <TableHead className="font-semibold text-gray-900 text-center">
-                        <Tooltip>
-                          <TooltipTrigger className="cursor-help inline-flex items-center gap-1 hover:text-blue-600 transition-colors">
-                            Number of Certs
-                            <HelpCircle className="w-4 h-4 text-gray-400 hover:text-blue-600" />
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>Count of certificates (tax years) linked to this parcel.</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TableHead>
-                      <TableHead className="font-semibold text-gray-900 text-right">Bid Count</TableHead>
-                      <TableHead className="font-semibold text-gray-900 text-right">Assessed Value</TableHead>
-                      <TableHead className="font-semibold text-gray-900 text-center">Status</TableHead>
-                      <TableHead className="font-semibold text-gray-900 text-center">Action</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {certificates.map((certificate, index) => {
-                      const parcelAddress = formatParcelAddress(certificate)
-                      return (
-                        <TableRow 
-                          key={`${certificate.id}-${index}`}
-                          className={cn(
-                            "hover:bg-gray-50 transition-colors", 
-                            index % 2 === 0 ? "bg-white" : "bg-gray-50/30"
-                          )}
-                        >
-                          <TableCell className="font-medium text-gray-900 text-left whitespace-nowrap">
-                            {certificate.cert_id}
-                          </TableCell>
-                          <TableCell className="text-left">
-                            <div className="min-w-0">
-                              <div className="font-medium text-gray-900 truncate">
-                                {parcelAddress.line1 || '—'}
-                              </div>
-                              <div className="text-xs text-gray-500 truncate">
-                                {parcelAddress.line2}
-                              </div>
-                            </div>
-                          </TableCell>
-                          <TableCell className="font-semibold text-gray-900 text-right whitespace-nowrap">
-                            {formatCurrency(certificate.face_amount)}
-                          </TableCell>
-                          <TableCell className="font-medium text-gray-900 text-right whitespace-nowrap">
-                            {formatCurrency(certificate.total_face_amount_outstanding)}
-                          </TableCell>
-                          <TableCell className="text-center whitespace-nowrap">
-                            {certificate.group_years_count ? (
-                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
-                                {certificate.group_years_count}
-                              </span>
-                            ) : (
-                              '—'
+              <div className="hidden lg:block bg-white rounded-lg border border-gray-200 overflow-x-auto">
+                <div className="min-w-[1600px]">
+                  <Table className="w-full">
+                    <colgroup>{columnWidths.map((w, i) => (<col key={i} className={w} />))}</colgroup>
+                    <TableHeader>
+                      <TableRow className="bg-gray-50">
+                        <TableHead className="font-semibold text-gray-900 text-left">Cert ID</TableHead>
+                        <TableHead className="font-semibold text-gray-900 text-left">Parcel Address</TableHead>
+                        <TableHead className="font-semibold text-gray-900 text-right">Face Amount</TableHead>
+                        <TableHead className="font-semibold text-gray-900 text-right">
+                          <Tooltip>
+                            <TooltipTrigger className="cursor-help inline-flex items-center gap-1 hover:text-blue-600 transition-colors">
+                              Total Outstanding
+                              <HelpCircle className="w-4 h-4 text-gray-400 hover:text-blue-600" />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>Sum of all lien face amounts recorded for this parcel across all tax years.</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TableHead>
+                        <TableHead className="font-semibold text-gray-900 text-center">
+                          <Tooltip>
+                            <TooltipTrigger className="cursor-help inline-flex items-center gap-1 hover:text-blue-600 transition-colors">
+                              Number of Certs
+                              <HelpCircle className="w-4 h-4 text-gray-400 hover:text-blue-600" />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>Count of certificates (tax years) linked to this parcel.</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TableHead>
+                        <TableHead className="font-semibold text-gray-900 text-right">Bid Count</TableHead>
+                        <TableHead className="font-semibold text-gray-900 text-right">Assessed Value</TableHead>
+                        <TableHead className="font-semibold text-gray-900 text-center">Status</TableHead>
+                        <TableHead className="font-semibold text-gray-900 text-center">Action</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {certificates.map((certificate, index) => {
+                        const parcelAddress = formatParcelAddress(certificate)
+                        return (
+                          <TableRow 
+                            key={`${certificate.id}-${index}`}
+                            className={cn(
+                              "hover:bg-gray-50 transition-colors", 
+                              index % 2 === 0 ? "bg-white" : "bg-gray-50/30"
                             )}
-                          </TableCell>
-                          <TableCell className="font-medium text-right whitespace-nowrap">
-                            {certificate.bid_count || 0}
-                          </TableCell>
-                          <TableCell className="font-medium text-right whitespace-nowrap">
-                            {formatCurrency(certificate.assessed_value)}
-                          </TableCell>
-                          <TableCell className="text-center whitespace-nowrap">
-                            {certificate.status === 'Sold' ? (
-                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700">
-                                Sold
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                Available
-                              </span>
-                            )}
-                          </TableCell>
-                          <TableCell className="text-center">
-                            <div className="inline-flex items-center justify-center gap-2">
-                              <Button variant={watchedIds.has(certificate.id) ? 'default' : 'outline'} size="sm" className="h-8 w-8 p-0">
-                                <Eye className={`h-4 w-4 ${watchedIds.has(certificate.id) ? 'text-white' : ''}`} />
-                              </Button>
-                              <Link href={`/certificates/${certificate.id}`} scroll={false} prefetch={false}>
-                                <Button variant="outline" size="sm" className="h-8 w-8 p-0">
-                                  <FileText className="h-4 w-4" />
+                          >
+                            <TableCell className="font-medium text-gray-900 text-left whitespace-nowrap">
+                              {certificate.cert_id}
+                            </TableCell>
+                            <TableCell className="text-left">
+                              <div className="min-w-0">
+                                <div className="font-medium text-gray-900 truncate">
+                                  {parcelAddress.line1 || '—'}
+                                </div>
+                                <div className="text-xs text-gray-500 truncate">
+                                  {parcelAddress.line2}
+                                </div>
+                              </div>
+                            </TableCell>
+                            <TableCell className="font-semibold text-gray-900 text-right whitespace-nowrap">
+                              {formatCurrency(certificate.face_amount)}
+                            </TableCell>
+                            <TableCell className="font-medium text-gray-900 text-right whitespace-nowrap">
+                              {formatCurrency(certificate.total_face_amount_outstanding)}
+                            </TableCell>
+                            <TableCell className="text-center whitespace-nowrap">
+                              {certificate.group_years_count ? (
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
+                                  {certificate.group_years_count}
+                                </span>
+                              ) : (
+                                '—'
+                              )}
+                            </TableCell>
+                            <TableCell className="font-medium text-right whitespace-nowrap">
+                              {certificate.bid_count || 0}
+                            </TableCell>
+                            <TableCell className="font-medium text-right whitespace-nowrap">
+                              {formatCurrency(certificate.assessed_value)}
+                            </TableCell>
+                            <TableCell className="text-center whitespace-nowrap">
+                              {certificate.status === 'Sold' ? (
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700">
+                                  Sold
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                  Available
+                                </span>
+                              )}
+                            </TableCell>
+                            <TableCell className="text-center">
+                              <div className="inline-flex items-center justify-center gap-2">
+                                <Button variant={watchedIds.has(certificate.id) ? 'default' : 'outline'} size="sm" className="h-8 w-8 p-0">
+                                  <Eye className={`h-4 w-4 ${watchedIds.has(certificate.id) ? 'text-white' : ''}`} />
                                 </Button>
-                              </Link>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      )
-                    })}
-                  </TableBody>
-                </Table>
+                                <Link href={`/certificates/${certificate.id}`} scroll={false} prefetch={false}>
+                                  <Button variant="outline" size="sm" className="h-8 w-8 p-0">
+                                    <FileText className="h-4 w-4" />
+                                  </Button>
+                                </Link>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        )
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
               </div>
 
               {/* Tablet/Mobile Card Grid */}
