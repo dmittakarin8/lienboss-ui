@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation'
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton } from '@clerk/nextjs'
-import { Menu, X, Star, ChevronDown } from 'lucide-react'
+import { Menu, X, Star, ChevronDown, FileText, Gavel, Database } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useWatchlist } from '@/lib/hooks/use-watchlist'
 
@@ -21,8 +21,8 @@ export default function Header({ variant = 'homepage' }: HeaderProps) {
   const { watchlistItems, loading } = useWatchlist()
 
   const navigation = [
-    { name: 'Certificates', href: '/certificates', current: pathname === '/certificates' },
-    { name: 'Auctions', href: '/auctions', current: pathname === '/auctions' },
+    { name: 'Certificates', href: '/certificates', current: pathname === '/certificates', icon: Database },
+    { name: 'Auctions', href: '/auctions', current: pathname === '/auctions', icon: Gavel },
   ]
 
   const toggleMobileMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen)
@@ -51,7 +51,7 @@ export default function Header({ variant = 'homepage' }: HeaderProps) {
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm shadow-md border-b border-gray-200">
-      <div className="h-16 px-5 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto h-16 px-5 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-full">
           {/* Left Side - Logo and Brand */}
           <div className="flex items-center space-x-3">
@@ -69,33 +69,44 @@ export default function Header({ variant = 'homepage' }: HeaderProps) {
           </div>
 
           {/* Center - Navigation */}
-          <nav className="hidden lg:flex items-center space-x-8">
-            {navigation.map((item) => (
-              <Link
-                key={item.name}
-                href={item.href}
-                className={cn(
-                  "text-sm font-medium transition-colors",
-                  item.current 
-                    ? "text-primary border-b-2 border-primary pb-1" 
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {item.name}
-              </Link>
-            ))}
+          <nav className="hidden lg:flex items-center space-x-3">
+            {navigation.map((item) => {
+              const IconComponent = item.icon
+              return (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  className={cn(
+                    "relative px-6 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 group overflow-hidden",
+                    item.current 
+                      ? "bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-lg shadow-emerald-500/25 transform scale-105" 
+                      : "text-muted-foreground hover:text-foreground hover:bg-accent/80 hover:shadow-md hover:scale-105"
+                  )}
+                >
+                  <span className="relative z-10 flex items-center gap-2">
+                    <IconComponent className="w-4 h-4" />
+                    {item.name}
+                  </span>
+                  
+                  {/* Subtle glow effect for active state */}
+                  {item.current && (
+                    <div className="absolute inset-0 bg-gradient-to-r from-emerald-400/20 to-emerald-600/20 rounded-full blur-sm" />
+                  )}
+                </Link>
+              )
+            })}
             
             {/* Watchlist Dropdown */}
-            <div className="relative">
+            <div className="relative ml-3">
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={toggleWatchlist}
-                className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"
+                className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground px-6 py-2.5 rounded-full hover:bg-accent/80 hover:shadow-md transition-all duration-300"
               >
                 <Star className="h-4 w-4" />
                 Watchlist
-                <ChevronDown className={cn("h-4 w-4 transition-transform", isWatchlistOpen && "rotate-180")} />
+                <ChevronDown className={cn("h-4 w-4 transition-transform duration-200", isWatchlistOpen && "rotate-180")} />
               </Button>
               
               {isWatchlistOpen && (
@@ -152,22 +163,12 @@ export default function Header({ variant = 'homepage' }: HeaderProps) {
                       No items in watchlist
                     </div>
                   )}
-                  
-                  <div className="px-4 py-2 border-t border-gray-100">
-                    <Link 
-                      href="/watchlist" 
-                      className="text-sm text-primary hover:text-primary/80 font-medium block w-full text-center"
-                      onClick={() => setIsWatchlistOpen(false)}
-                    >
-                      View all watchlist items →
-                    </Link>
-                  </div>
                 </div>
               )}
             </div>
           </nav>
 
-          {/* Right Side - Auth Buttons or User */}
+          {/* Right Side - User Controls */}
           <div className="flex items-center space-x-4">
             {variant === 'homepage' ? (
               <>
@@ -209,21 +210,27 @@ export default function Header({ variant = 'homepage' }: HeaderProps) {
       {isMobileMenuOpen && (
         <div className="lg:hidden border-t border-gray-200 bg-white">
           <div className="px-5 py-4 space-y-3">
-            {navigation.map((item) => (
-              <Link
-                key={item.name}
-                href={item.href}
-                className={cn(
-                  "block text-base font-medium py-2 transition-colors",
-                  item.current 
-                    ? "text-primary border-l-4 border-primary pl-3" 
-                    : "text-muted-foreground hover:text-foreground pl-3"
-                )}
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                {item.name}
-              </Link>
-            ))}
+            {navigation.map((item) => {
+              const IconComponent = item.icon
+              return (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  className={cn(
+                    "block text-base font-medium py-2 transition-colors",
+                    item.current 
+                      ? "text-primary border-l-4 border-primary pl-3" 
+                      : "text-muted-foreground hover:text-foreground pl-3"
+                  )}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  <span className="flex items-center gap-2">
+                    <IconComponent className="w-4 h-4" />
+                    {item.name}
+                  </span>
+                </Link>
+              )
+            })}
             
             {/* Mobile Watchlist */}
             <div className="pt-2">
@@ -231,11 +238,13 @@ export default function Header({ variant = 'homepage' }: HeaderProps) {
                 Watchlist
               </div>
               {loading ? (
-                <div className="pl-3 text-sm text-muted-foreground">Loading...</div>
+                <div className="pl-3 text-sm text-muted-foreground">
+                  Loading...
+                </div>
               ) : watchlistItems.length > 0 ? (
                 <div className="space-y-2">
                   {watchlistItems.slice(0, 3).map((item) => {
-                    const { address, jurisdiction } = formatAddress(
+                    const { address } = formatAddress(
                       item.situs_address, 
                       item.county, 
                       item.parcel_city, 
@@ -246,28 +255,23 @@ export default function Header({ variant = 'homepage' }: HeaderProps) {
                       <Link
                         key={item.watchlist_id}
                         href={`/certificates/${item.cert_id}`}
-                        className="block pl-3 py-2 text-sm hover:bg-gray-50 rounded transition-colors"
+                        className="block pl-3 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
                         onClick={() => setIsMobileMenuOpen(false)}
                       >
-                        <div className="font-medium text-gray-900">{item.cert_id}</div>
-                        <div className="text-xs text-muted-foreground mt-1">
-                          {address || jurisdiction || '—'}
+                        <div className="font-medium text-gray-900">
+                          {item.cert_id}
                         </div>
-                        <div className="text-sm font-medium text-gray-900 mt-1">
-                          {formatCurrency(item.face_amount)}
+                        <div className="text-xs truncate">
+                          {address !== '—' ? address : 'Certificate details loading...'}
                         </div>
                       </Link>
                     )
                   })}
-                  <div className="pl-3 pt-2">
-                    <Link 
-                      href="/watchlist" 
-                      className="text-sm text-primary hover:text-primary/80 font-medium"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                    >
-                      View all watchlist items →
-                    </Link>
-                  </div>
+                  {watchlistItems.length > 3 && (
+                    <div className="pl-3 text-xs text-muted-foreground">
+                      +{watchlistItems.length - 3} more items
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="pl-3 text-sm text-muted-foreground">

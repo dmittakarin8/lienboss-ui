@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
-import { DollarSign, Users, TrendingUp, Clock, Filter, Plus, Minus, Eye, FileText, HelpCircle } from 'lucide-react'
+import { DollarSign, Users, TrendingUp, Clock, Filter, Plus, Minus, Eye, FileText, HelpCircle, ChevronDown, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -20,16 +20,17 @@ type SortOption = 'face_amount' | 'bid_count'
 const CertificateListView: React.FC = () => {
   const [minFaceAmount, setMinFaceAmount] = useState<number>(0)
   const [sortBy, setSortBy] = useState<SortOption>('face_amount')
+  const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set())
+  
+  // Updated column widths to fit within max-w-7xl (1280px) - removed status column
   const columnWidths = [
-    'w-[140px]',  // Cert ID - wider for better readability
-    'w-[300px]',  // Parcel Address - maximize for two-line addresses
-    'w-[160px]',  // Face Amount - full currency width
-    'w-[180px]',  // Total Outstanding - full currency width
-    'w-[140px]',  // Number of Certs - comfortable for pill display
-    'w-[120px]',  // Bid Count - adequate for numbers
-    'w-[180px]',  // Assessed Value - full currency width
-    'w-[140px]',  // Status - comfortable for status pills
-    'w-[120px]',  // Action - adequate for two buttons
+    'w-[120px]',  // Parcel Address - moved much further left, reduced from 180px
+    'w-[180px]',  // Face Amount - increased from 160px for better readability
+    'w-[180px]',  // Total Outstanding - increased from 160px for better readability
+    'w-[160px]',  // Number of Certs - increased from 140px for better readability
+    'w-[140px]',  // Bid Count - increased from 120px for better readability
+    'w-[180px]',  // Assessed Value - increased from 160px for better readability
+    'w-[140px]',  // Action - increased from 120px for better readability
   ]
 
   const {
@@ -93,6 +94,18 @@ const CertificateListView: React.FC = () => {
 
   const hasActiveFilters = minFaceAmount > 0
 
+  const toggleRowExpansion = (certificateId: string) => {
+    setExpandedRows(prev => {
+      const newSet = new Set(prev)
+      if (newSet.has(certificateId)) {
+        newSet.delete(certificateId)
+      } else {
+        newSet.add(certificateId)
+      }
+      return newSet
+    })
+  }
+
   const handleScroll = useCallback(() => {
     if (loading || !hasMore) return
 
@@ -147,72 +160,63 @@ const CertificateListView: React.FC = () => {
 
   return (
     <TooltipProvider>
-      <div className="min-h-screen bg-gray-50">
-        <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
-          {/* Header */}
-          <header className="mb-8">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <h1 className="text-3xl font-bold text-gray-900">Tax Lien Certificates</h1>
-              <div className="flex flex-col sm:flex-row sm:items-center gap-4 text-sm">
-                <span className="text-gray-600 font-medium">
-                  {totalCount.toLocaleString()} total certificates available
-                </span>
-                {hasActiveFilters && (
-                  <span className="text-blue-600 font-semibold">
-                    {certificates.length.toLocaleString()} matching your filters
-                  </span>
-                )}
-              </div>
-            </div>
-          </header>
+      <div>
+        {/* Prominent Certificate Count - Centered */}
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-bold text-gray-900 mb-2">
+            {totalCount.toLocaleString()} Certificates Available
+          </h1>
+          {hasActiveFilters && (
+            <p className="text-lg text-blue-600 font-semibold">
+              {certificates.length.toLocaleString()} matching your filters
+            </p>
+          )}
+        </div>
 
-          {/* Controls Bar */}
-          <div className="bg-white rounded-lg border border-gray-200 p-6 mb-8">
-            <div className="flex flex-col lg:flex-row lg:items-start gap-6">
-              {/* Minimum Face Amount Filter */}
-              <div className="flex-1 max-w-md">
-                <label className="block text-sm font-semibold text-gray-700 mb-3">
-                  Minimum Face Amount
-                </label>
-                <div className="flex items-center gap-2">
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={() => adjustFaceAmount(-500)} 
-                    className="h-10 w-10 p-0"
+        {/* Controls Bar */}
+        <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+              <div className="flex items-center space-x-2">
+                <Filter className="w-4 h-4 text-gray-500" />
+                <span className="text-sm font-medium text-gray-700">Filters:</span>
+              </div>
+              
+              <div className="flex items-center space-x-2">
+                <span className="text-sm text-gray-600">Min Face Amount:</span>
+                <div className="flex items-center space-x-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => adjustFaceAmount(-1000)}
+                    className="h-8 w-8 p-0"
                   >
-                    <Minus className="h-4 w-4" />
+                    <Minus className="w-3 h-3" />
                   </Button>
-                  
-                  <div className="relative flex-1">
-                    <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                    <Input 
-                      type="text" 
-                      value={minFaceAmount.toLocaleString()} 
-                      onChange={handleFaceAmountChange} 
-                      placeholder="0" 
-                      className="pl-9 h-10" 
-                    />
-                  </div>
-                  
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={() => adjustFaceAmount(500)} 
-                    className="h-10 w-10 p-0"
+                  <Input
+                    type="text"
+                    value={minFaceAmount > 0 ? minFaceAmount.toLocaleString() : ''}
+                    onChange={handleFaceAmountChange}
+                    placeholder="0"
+                    className="w-24 h-8 text-center"
+                  />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => adjustFaceAmount(1000)}
+                    className="h-8 w-8 p-0"
                   >
-                    <Plus className="h-4 w-4" />
+                    <Plus className="w-3 h-3" />
                   </Button>
                 </div>
               </div>
+            </div>
 
-              {/* Sort By */}
-              <div className="flex-1 max-w-xs">
-                <label className="block text-sm font-semibold text-gray-700 mb-3">
-                  Sort By
-                </label>
+            <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-2">
+                <span className="text-sm text-gray-600">Sort by:</span>
                 <Select value={sortBy} onValueChange={(value: string) => setSortBy(value as SortOption)}>
-                  <SelectTrigger className="h-10">
+                  <SelectTrigger className="w-48">
                     {sortLabelMap[sortBy]}
                   </SelectTrigger>
                   <SelectContent>
@@ -221,91 +225,107 @@ const CertificateListView: React.FC = () => {
                   </SelectContent>
                 </Select>
               </div>
-            </div>
 
-            {hasActiveFilters && (
-              <div className="mt-2">
-                <button 
-                  onClick={clearFilters} 
-                  className="text-sm text-blue-600 hover:text-blue-700 font-medium"
-                >
-                  Clear filter
-                </button>
-              </div>
-            )}
+              {hasActiveFilters && (
+                <Button onClick={clearFilters} variant="outline" size="sm">
+                  Clear filters
+                </Button>
+              )}
+            </div>
           </div>
+        </div>
 
-          {/* Certificates Display */}
-          {certificates.length === 0 && !loading ? (
-            <div className="flex flex-col items-center justify-center py-16">
-              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                <Filter className="w-8 h-8 text-gray-400" />
-              </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                No certificates match your criteria
-              </h3>
-              <p className="text-sm text-gray-600 text-center mb-4">
-                Try adjusting your filters to see more results.
-              </p>
-              <Button onClick={clearFilters} variant="outline">
-                Reset filters
-              </Button>
+        {/* Certificates Display */}
+        {certificates.length === 0 && !loading ? (
+          <div className="flex flex-col items-center justify-center py-16">
+            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+              <Filter className="w-8 h-8 text-gray-400" />
             </div>
-          ) : (
-            <>
-              {/* Desktop Table View */}
-              <div className="hidden lg:block bg-white rounded-lg border border-gray-200 overflow-x-auto">
-                <div className="min-w-[1600px]">
-                  <Table className="w-full">
-                    <colgroup>{columnWidths.map((w, i) => (<col key={i} className={w} />))}</colgroup>
-                    <TableHeader>
-                      <TableRow className="bg-gray-50">
-                        <TableHead className="font-semibold text-gray-900 text-left">Cert ID</TableHead>
-                        <TableHead className="font-semibold text-gray-900 text-left">Parcel Address</TableHead>
-                        <TableHead className="font-semibold text-gray-900 text-right">Face Amount</TableHead>
-                        <TableHead className="font-semibold text-gray-900 text-right">
-                          <Tooltip>
-                            <TooltipTrigger className="cursor-help inline-flex items-center gap-1 hover:text-blue-600 transition-colors">
-                              Total Outstanding
-                              <HelpCircle className="w-4 h-4 text-gray-400 hover:text-blue-600" />
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              <p>Sum of all lien face amounts recorded for this parcel across all tax years.</p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </TableHead>
-                        <TableHead className="font-semibold text-gray-900 text-center">
-                          <Tooltip>
-                            <TooltipTrigger className="cursor-help inline-flex items-center gap-1 hover:text-blue-600 transition-colors">
-                              Number of Certs
-                              <HelpCircle className="w-4 h-4 text-gray-400 hover:text-blue-600" />
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              <p>Count of certificates (tax years) linked to this parcel.</p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </TableHead>
-                        <TableHead className="font-semibold text-gray-900 text-right">Bid Count</TableHead>
-                        <TableHead className="font-semibold text-gray-900 text-right">Assessed Value</TableHead>
-                        <TableHead className="font-semibold text-gray-900 text-center">Status</TableHead>
-                        <TableHead className="font-semibold text-gray-900 text-center">Action</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {certificates.map((certificate, index) => {
-                        const parcelAddress = formatParcelAddress(certificate)
-                        return (
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+              No certificates match your criteria
+            </h3>
+            <p className="text-sm text-gray-600 text-center mb-4">
+              Try adjusting your filters to see more results.
+            </p>
+            <Button onClick={clearFilters} variant="outline">
+              Reset filters
+            </Button>
+          </div>
+        ) : (
+          <>
+            {/* Desktop Table View - Constrained Width */}
+            <div className="hidden lg:block bg-white rounded-lg border border-gray-200">
+              <div className="overflow-x-auto">
+                <Table className="w-full">
+                  <colgroup>{columnWidths.map((w, i) => (<col key={i} className={w} />))}</colgroup>
+                  <TableHeader>
+                    <TableRow className="bg-gray-50">
+                      <TableHead className="font-semibold text-gray-900 text-left w-8"></TableHead>
+                      <TableHead className="font-semibold text-gray-900 text-left pl-1">Parcel Address</TableHead>
+                      <TableHead className="font-semibold text-gray-900 text-right">Face Amount</TableHead>
+                      <TableHead className="font-semibold text-gray-900 text-right">
+                        <Tooltip>
+                          <TooltipTrigger className="cursor-help inline-flex items-center gap-1 hover:text-blue-600 transition-colors">
+                            Total Outstanding
+                            <HelpCircle className="w-4 h-4 text-gray-400 hover:text-blue-600" />
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>Sum of all lien face amounts recorded for this parcel across all tax years.</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TableHead>
+                      <TableHead className="font-semibold text-gray-900 text-center">
+                        <Tooltip>
+                          <TooltipTrigger className="cursor-help inline-flex items-center gap-1 hover:text-blue-600 transition-colors">
+                            Number of Certs
+                            <HelpCircle className="w-4 h-4 text-gray-400 hover:text-blue-600" />
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>Count of certificates (tax years) linked to this parcel.</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TableHead>
+                      <TableHead className="font-semibold text-gray-900 text-right">Bid Count</TableHead>
+                      <TableHead className="font-semibold text-gray-900 text-right">Assessed Value</TableHead>
+                      <TableHead className="font-semibold text-gray-900 text-center">Action</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {certificates.map((certificate, index) => {
+                      const parcelAddress = formatParcelAddress(certificate)
+                      const isExpanded = expandedRows.has(certificate.id)
+                      return (
+                        <React.Fragment key={`${certificate.id}-${index}`}>
                           <TableRow 
-                            key={`${certificate.id}-${index}`}
                             className={cn(
-                              "hover:bg-gray-50 transition-colors", 
+                              "hover:bg-gray-50 transition-colors cursor-pointer", 
                               index % 2 === 0 ? "bg-white" : "bg-gray-50/30"
                             )}
+                            onClick={() => toggleRowExpansion(certificate.id)}
                           >
-                            <TableCell className="font-medium text-gray-900 text-left whitespace-nowrap">
-                              {certificate.cert_id}
+                            <TableCell className="w-8">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className={cn(
+                                  "h-6 w-6 p-0 transition-all duration-200",
+                                  isExpanded 
+                                    ? "bg-emerald-100 hover:bg-emerald-200 text-emerald-700" 
+                                    : "hover:bg-gray-200 text-gray-600"
+                                )}
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  toggleRowExpansion(certificate.id)
+                                }}
+                              >
+                                {isExpanded ? (
+                                  <ChevronDown className="h-4 w-4" />
+                                ) : (
+                                  <ChevronRight className="h-4 w-4" />
+                                )}
+                              </Button>
                             </TableCell>
-                            <TableCell className="text-left">
+                            <TableCell className="text-left pl-1">
                               <div className="min-w-0">
                                 <div className="font-medium text-gray-900 truncate">
                                   {parcelAddress.line1 || '—'}
@@ -315,13 +335,13 @@ const CertificateListView: React.FC = () => {
                                 </div>
                               </div>
                             </TableCell>
-                            <TableCell className="font-semibold text-gray-900 text-right whitespace-nowrap">
+                            <TableCell className="font-semibold text-gray-900 text-right whitespace-nowrap px-4">
                               {formatCurrency(certificate.face_amount)}
                             </TableCell>
-                            <TableCell className="font-medium text-gray-900 text-right whitespace-nowrap">
+                            <TableCell className="font-medium text-gray-900 text-right whitespace-nowrap px-4">
                               {formatCurrency(certificate.total_face_amount_outstanding)}
                             </TableCell>
-                            <TableCell className="text-center whitespace-nowrap">
+                            <TableCell className="text-center whitespace-nowrap px-4">
                               {certificate.group_years_count ? (
                                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
                                   {certificate.group_years_count}
@@ -330,22 +350,11 @@ const CertificateListView: React.FC = () => {
                                 '—'
                               )}
                             </TableCell>
-                            <TableCell className="font-medium text-right whitespace-nowrap">
+                            <TableCell className="font-medium text-right whitespace-nowrap px-4">
                               {certificate.bid_count || 0}
                             </TableCell>
-                            <TableCell className="font-medium text-right whitespace-nowrap">
+                            <TableCell className="font-medium text-right whitespace-nowrap px-4">
                               {formatCurrency(certificate.assessed_value)}
-                            </TableCell>
-                            <TableCell className="text-center whitespace-nowrap">
-                              {certificate.status === 'Sold' ? (
-                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700">
-                                  Sold
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                  Available
-                                </span>
-                              )}
                             </TableCell>
                             <TableCell className="text-center">
                               <div className="inline-flex items-center justify-center gap-2">
@@ -360,156 +369,240 @@ const CertificateListView: React.FC = () => {
                               </div>
                             </TableCell>
                           </TableRow>
-                        )
-                      })}
-                    </TableBody>
-                  </Table>
-                </div>
+                          
+                          {/* Expanded Row with Additional Details */}
+                          {isExpanded && (
+                            <TableRow className="bg-gradient-to-r from-emerald-50/80 to-jade-50/80 border-l-4 border-emerald-400">
+                              <TableCell colSpan={8} className="p-6">
+                                <div className="space-y-4">
+                                  {/* Details Grid - Aligned with table columns */}
+                                  <div className="grid grid-cols-7 gap-4">
+                                    {/* Certificate ID - aligns with Parcel Address column */}
+                                    <div className="space-y-2">
+                                      <div className="text-xs font-medium text-emerald-700 uppercase tracking-wide">Certificate ID</div>
+                                      <div className="text-sm text-gray-900 font-mono bg-white/60 px-3 py-2 rounded-md border border-emerald-200">
+                                        {certificate.cert_id}
+                                      </div>
+                                    </div>
+                                    
+                                    {/* Parcel ID - aligns with Face Amount column */}
+                                    <div className="space-y-2">
+                                      <div className="text-xs font-medium text-emerald-700 uppercase tracking-wide">Parcel ID</div>
+                                      <div className="text-sm text-gray-900 bg-white/60 px-3 py-2 rounded-md border border-emerald-200">
+                                        {certificate.parcel_id || '—'}
+                                      </div>
+                                    </div>
+                                    
+                                    {/* Tax Year - aligns with Total Outstanding column */}
+                                    <div className="space-y-2">
+                                      <div className="text-xs font-medium text-emerald-700 uppercase tracking-wide">Tax Year</div>
+                                      <div className="text-sm text-gray-900 bg-white/60 px-3 py-2 rounded-md border border-emerald-200">
+                                        {certificate.tax_year || '—'}
+                                      </div>
+                                    </div>
+                                    
+                                    {/* State - aligns with Number of Certs column */}
+                                    <div className="space-y-2">
+                                      <div className="text-xs font-medium text-emerald-700 uppercase tracking-wide">State</div>
+                                      <div className="text-sm text-gray-900 bg-white/60 px-3 py-2 rounded-md border border-emerald-200">
+                                        {certificate.state || '—'}
+                                      </div>
+                                    </div>
+                                    
+                                    {/* County - aligns with Bid Count column */}
+                                    <div className="space-y-2">
+                                      <div className="text-xs font-medium text-emerald-700 uppercase tracking-wide">County</div>
+                                      <div className="text-sm text-gray-900 bg-white/60 px-3 py-2 rounded-md border border-emerald-200">
+                                        {certificate.county || '—'}
+                                      </div>
+                                    </div>
+                                    
+                                    {/* City - aligns with Assessed Value column */}
+                                    <div className="space-y-2">
+                                      <div className="text-xs font-medium text-emerald-700 uppercase tracking-wide">City</div>
+                                      <div className="text-sm text-gray-900 bg-white/60 px-3 py-2 rounded-md border border-emerald-200">
+                                        {certificate.parcel_city || '—'}
+                                      </div>
+                                    </div>
+                                    
+                                    {/* Action column - empty for alignment */}
+                                    <div></div>
+                                  </div>
+                                  
+                                  {/* Second row - Owner Name gets dedicated wider space */}
+                                  <div className="grid grid-cols-1 gap-4">
+                                    <div className="space-y-2">
+                                      <div className="text-xs font-medium text-emerald-700 uppercase tracking-wide">Owner Name</div>
+                                      <div className="text-sm text-gray-900 bg-white/60 px-3 py-2 rounded-md border border-emerald-200">
+                                        {certificate.owner_name || '—'}
+                                      </div>
+                                    </div>
+                                  </div>
+                                  
+                                  {/* Third row - Legal Description gets dedicated wider space */}
+                                  <div className="grid grid-cols-1 gap-4">
+                                    <div className="space-y-2">
+                                      <div className="text-xs font-medium text-emerald-700 uppercase tracking-wide">Legal Description</div>
+                                      <div className="text-sm text-gray-900 bg-white/60 px-3 py-2 rounded-md border border-emerald-200">
+                                        {certificate.legal_description || '—'}
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          )}
+                        </React.Fragment>
+                      )
+                    })}
+                  </TableBody>
+                </Table>
               </div>
+            </div>
 
-              {/* Tablet/Mobile Card Grid */}
-              <div className="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-6">
-                {certificates.map((certificate, index) => {
-                  const parcelAddress = formatParcelAddress(certificate)
-                  return (
-                    <Card key={`${certificate.id}-${index}`} className="hover:shadow-lg transition-shadow duration-200">
-                      <CardContent className="p-6">
-                        {/* Header */}
-                        <div className="flex items-start justify-between mb-4">
-                          <div className="flex-1 min-w-0">
-                            <h3 className="font-bold text-gray-900 text-lg mb-1 truncate">
-                              {certificate.cert_id}
-                            </h3>
-                            <p className="text-sm text-gray-600 truncate">
-                              {certificate.parcel_id || 'N/A'}
-                            </p>
-                          </div>
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 ml-3">
-                            {certificate.status === 'Sold' ? 'Sold' : 'Available'}
-                          </span>
+            {/* Tablet/Mobile Card Grid */}
+            <div className="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+              {certificates.map((certificate, index) => {
+                const parcelAddress = formatParcelAddress(certificate)
+                return (
+                  <Card key={`${certificate.id}-${index}`} className="hover:shadow-lg transition-shadow duration-200">
+                    <CardContent className="p-6">
+                      {/* Header */}
+                      <div className="flex items-start justify-between mb-4">
+                        <div className="flex-1 min-w-0">
+                          <h3 className="font-bold text-gray-900 text-lg mb-1 truncate">
+                            {certificate.cert_id}
+                          </h3>
+                          <p className="text-sm text-gray-600 truncate">
+                            {certificate.parcel_id || 'N/A'}
+                          </p>
                         </div>
 
-                        {/* Parcel Address */}
-                        <div className="mb-4">
-                          <div className="min-w-0">
-                            <p className="text-sm text-gray-900 font-medium truncate">
-                              {parcelAddress.line1 || '—'}
-                            </p>
-                            <p className="text-xs text-gray-500 truncate">
-                              {parcelAddress.line2}
-                            </p>
-                          </div>
+                      </div>
+
+                      {/* Parcel Address */}
+                      <div className="mb-4">
+                        <div className="min-w-0">
+                          <p className="text-sm text-gray-900 font-medium truncate">
+                            {parcelAddress.line1 || '—'}
+                          </p>
+                          <p className="text-xs text-gray-500 truncate">
+                            {parcelAddress.line2}
+                          </p>
                         </div>
+                      </div>
 
-                        {/* Metrics Grid */}
-                        <div className="grid grid-cols-2 gap-4 mb-6">
-                          <div className="flex items-center space-x-3">
-                            <div className="flex items-center justify-center w-8 h-8 bg-green-100 rounded-lg">
-                              <DollarSign className="w-4 h-4 text-green-600" />
-                            </div>
-                            <div>
-                              <p className="text-sm font-bold text-gray-900">
-                                {formatCurrency(certificate.face_amount)}
-                              </p>
-                              <p className="text-xs text-gray-600">Face Amount</p>
-                            </div>
+                      {/* Metrics Grid */}
+                      <div className="grid grid-cols-2 gap-4 mb-6">
+                        <div className="flex items-center space-x-3">
+                          <div className="flex items-center justify-center w-8 h-8 bg-green-100 rounded-lg">
+                            <DollarSign className="w-4 h-4 text-green-600" />
                           </div>
-
-                          <div className="flex items-center space-x-3">
-                            <div className="flex items-center justify-center w-8 h-8 bg-blue-100 rounded-lg">
-                              <Users className="w-4 h-4 text-blue-600" />
-                            </div>
-                            <div>
-                              <p className="text-sm font-bold text-gray-900">
-                                {certificate.bid_count || 0}
-                              </p>
-                              <p className="text-xs text-gray-600">Bid Count</p>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center space-x-3">
-                            <div className="flex items-center justify-center w-8 h-8 bg-purple-100 rounded-lg">
-                              <TrendingUp className="w-4 h-4 text-purple-600" />
-                            </div>
-                            <div>
-                              <p className="text-sm font-bold text-gray-900">
-                                {formatCurrency(certificate.assessed_value)}
-                              </p>
-                              <p className="text-xs text-gray-600">Assessed Value</p>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center space-x-3">
-                            <div className="flex items-center justify-center w-8 h-8 bg-orange-100 rounded-lg">
-                              <Clock className="w-4 h-4 text-orange-600" />
-                            </div>
-                            <div>
-                              <p className="text-sm font-bold text-gray-900">
-                                {certificate.auction_year || 'N/A'}
-                              </p>
-                              <p className="text-xs text-gray-600">Auction Year</p>
-                            </div>
-                          </div>
-
-                          {/* Total Outstanding */}
-                          <div className="flex items-center space-x-3">
-                            <div className="flex items-center justify-center w-8 h-8 bg-emerald-100 rounded-lg">
-                              <DollarSign className="w-4 h-4 text-emerald-600" />
-                            </div>
-                            <div>
-                              <p className="text-sm font-bold text-gray-900">
-                                {formatCurrency(certificate.total_face_amount_outstanding)}
-                              </p>
-                              <p className="text-xs text-gray-600">Total Outstanding</p>
-                            </div>
-                          </div>
-
-                          {/* Number of Certs */}
-                          <div className="flex items-center space-x-3">
-                            <div className="flex items-center justify-center w-8 h-8 bg-gray-100 rounded-lg">
-                              <FileText className="w-4 h-4 text-gray-600" />
-                            </div>
-                            <div>
-                              <p className="text-sm font-bold text-gray-900">
-                                {certificate.group_years_count ? (
-                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
-                                    {certificate.group_years_count}
-                                  </span>
-                                ) : (
-                                  '—'
-                                )}
-                              </p>
-                              <p className="text-xs text-gray-600">Number of Certs</p>
-                            </div>
+                          <div>
+                            <p className="text-sm font-bold text-gray-900">
+                              {formatCurrency(certificate.face_amount)}
+                            </p>
+                            <p className="text-xs text-gray-600">Face Amount</p>
                           </div>
                         </div>
 
-                        {/* Action Buttons */}
-                        <div className="flex gap-2">
-                          <Button variant="outline" size="sm" className="flex-1">
-                            <Eye className="h-4 w-4 mr-2" />
-                            Watch
+                        <div className="flex items-center space-x-3">
+                          <div className="flex items-center justify-center w-8 h-8 bg-blue-100 rounded-lg">
+                            <Users className="w-4 h-4 text-blue-600" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-bold text-gray-900">
+                              {certificate.bid_count || 0}
+                            </p>
+                            <p className="text-xs text-gray-600">Bid Count</p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center space-x-3">
+                          <div className="flex items-center justify-center w-8 h-8 bg-purple-100 rounded-lg">
+                            <TrendingUp className="w-4 h-4 text-purple-600" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-bold text-gray-900">
+                              {formatCurrency(certificate.assessed_value)}
+                            </p>
+                            <p className="text-xs text-gray-600">Assessed Value</p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center space-x-3">
+                          <div className="flex items-center justify-center w-8 h-8 bg-orange-100 rounded-lg">
+                            <Clock className="w-4 h-4 text-orange-600" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-bold text-gray-900">
+                              {certificate.auction_year || 'N/A'}
+                            </p>
+                            <p className="text-xs text-gray-600">Auction Year</p>
+                          </div>
+                        </div>
+
+                        {/* Total Outstanding */}
+                        <div className="flex items-center space-x-3 col-span-2">
+                          <div className="flex items-center justify-center w-8 h-8 bg-indigo-100 rounded-lg">
+                            <DollarSign className="w-4 h-4 text-indigo-600" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-bold text-gray-900">
+                              {formatCurrency(certificate.total_face_amount_outstanding)}
+                            </p>
+                            <p className="text-xs text-gray-600">Total Outstanding</p>
+                          </div>
+                        </div>
+
+                        {/* Number of Certs */}
+                        <div className="flex items-center space-x-3 col-span-2">
+                          <div className="flex items-center justify-center w-8 h-8 bg-gray-100 rounded-lg">
+                            <FileText className="w-4 h-4 text-gray-600" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-bold text-gray-900">
+                              {certificate.group_years_count || '—'}
+                            </p>
+                            <p className="text-xs text-gray-600">Number of Certs</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Actions */}
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center space-x-2">
+                          <Button variant={watchedIds.has(certificate.id) ? 'default' : 'outline'} size="sm" className="h-8 w-8 p-0">
+                            <Eye className={`h-4 w-4 ${watchedIds.has(certificate.id) ? 'text-white' : ''}`} />
                           </Button>
-                          <Button variant="outline" size="sm" className="flex-1">
-                            <FileText className="h-4 w-4 mr-2" />
-                            Details
-                          </Button>
+                          <Link href={`/certificates/${certificate.id}`} scroll={false} prefetch={false}>
+                            <Button variant="outline" size="sm" className="h-8 w-8 p-0">
+                              <FileText className="h-4 w-4" />
+                            </Button>
+                          </Link>
                         </div>
-                      </CardContent>
-                    </Card>
-                  )
-                })}
+                      </div>
+                    </CardContent>
+                  </Card>
+                )
+              })}
+            </div>
+
+            {/* Load More Button */}
+            {hasMore && (
+              <div className="mt-8 text-center">
+                <Button 
+                  onClick={loadMore} 
+                  disabled={loading}
+                  variant="outline"
+                  className="px-8"
+                >
+                  {loading ? 'Loading...' : 'Load More'}
+                </Button>
               </div>
-
-              {/* Loading indicator */}
-              {loading && (
-                <div className="flex justify-center py-8">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-                </div>
-              )}
-            </>
-          )}
-        </div>
+            )}
+          </>
+        )}
       </div>
     </TooltipProvider>
   )
