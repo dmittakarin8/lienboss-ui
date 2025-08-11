@@ -1,4 +1,5 @@
 import Link from "next/link"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { DollarSign, TrendingUp, Shield, Database, Users, Clock, MapPin, Globe, Plus } from "lucide-react"
@@ -12,7 +13,13 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
             <div className="flex items-center">
-              <h1 className="text-xl font-bold text-gray-900">LienBoss</h1>
+              <Image 
+                src="/logo.svg" 
+                alt="LienBoss Logo" 
+                width={120} 
+                height={40} 
+                className="h-10 w-auto"
+              />
             </div>
             <div className="flex items-center space-x-4">
               <SignedOut>
@@ -203,7 +210,15 @@ export default function HomePage() {
       <footer className="bg-gray-900 text-white py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <h3 className="text-xl font-bold mb-4">LienBoss</h3>
+            <div className="flex justify-center mb-4">
+              <Image 
+                src="/logo.svg" 
+                alt="LienBoss Logo" 
+                width={120} 
+                height={40} 
+                className="h-10 w-auto filter brightness-0 invert"
+              />
+            </div>
             <p className="text-gray-400 mb-6">
               The premier platform for tax lien certificate data and analytics
             </p>

@@ -30,6 +30,10 @@ export type CertificateDetailData = {
   status: string | null
   source_url: string | null
   vendor_platform: string | null
+  total_face_amount_outstanding: number | null
+  group_years_count: number | null
+  parcel_city: string | null
+  parcel_state: string | null
 }
 
 function formatCurrency(amount: number | null) {
@@ -251,33 +255,58 @@ export default function CertificateDetailModal({ data, variant = 'modal' as 'mod
         </div>
       )}
 
-      {/* Metric Cards */}
-      <div className="p-6 grid grid-cols-1 md:grid-cols-5 gap-4">
-        <div className="rounded-2xl p-5 shadow-sm ring-1 ring-green-200/60 bg-gradient-to-br from-green-50 to-white md:col-span-2">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-green-700">Face Amount</span>
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-green-100 text-green-700"><DollarSign className="h-4 w-4" /></span>
+      {/* Metric Cards - Single Row Layout */}
+      <div className="p-6 pb-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[repeat(30,1fr)] gap-3">
+          {/* Face Amount - 6/30 width on desktop (20%) */}
+          <div className="lg:col-span-6 rounded-2xl p-5 shadow-sm ring-1 ring-green-200/60 bg-gradient-to-br from-green-50 to-white h-32 flex flex-col justify-between">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-semibold text-green-700">Face Amount</span>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-green-100 text-green-700"><DollarSign className="h-4 w-4" /></span>
+            </div>
+            <div className="text-2xl font-extrabold tracking-tight text-gray-900">{formatCurrency(data.face_amount)}</div>
           </div>
-          <div className="text-2xl font-extrabold tracking-tight text-gray-900">{formatCurrency(data.face_amount)}</div>
-        </div>
-        <div className="rounded-2xl p-5 shadow-sm ring-1 ring-blue-200/60 bg-gradient-to-br from-blue-50 to-white md:col-span-2">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-blue-700">Assessed Value</span>
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-blue-100 text-blue-700"><TrendingUp className="h-4 w-4" /></span>
+          
+          {/* Total Outstanding - 6/30 width on desktop (20%) */}
+          <div className="lg:col-span-6 rounded-2xl p-5 shadow-sm ring-1 ring-orange-200/60 bg-gradient-to-br from-orange-50 to-white h-32 flex flex-col justify-between">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-semibold text-orange-700">Total Outstanding</span>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-orange-100 text-orange-700"><DollarSign className="h-4 w-4" /></span>
+            </div>
+            <div className="text-2xl font-extrabold tracking-tight text-gray-900">{formatCurrency(data.total_face_amount_outstanding)}</div>
           </div>
-          <div className="text-2xl font-extrabold tracking-tight text-gray-900">{formatCurrency(data.assessed_value)}</div>
-        </div>
-        <div className="rounded-2xl p-5 shadow-sm ring-1 ring-purple-200/60 bg-gradient-to-br from-purple-50 to-white md:col-span-1">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-purple-700">Active Bids</span>
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-purple-100 text-purple-700"><Users className="h-4 w-4" /></span>
+          
+          {/* Assessed Value - 6/30 width on desktop (20%) */}
+          <div className="lg:col-span-6 rounded-2xl p-5 shadow-sm ring-1 ring-blue-200/60 bg-gradient-to-br from-blue-50 to-white h-32 flex flex-col justify-between">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-semibold text-blue-700">Assessed Value</span>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-blue-100 text-blue-700"><TrendingUp className="h-4 w-4" /></span>
+            </div>
+            <div className="text-2xl font-extrabold tracking-tight text-gray-900">{formatCurrency(data.assessed_value)}</div>
           </div>
-          <div className="text-2xl font-extrabold tracking-tight text-gray-900">{data.bid_count ?? 0}</div>
+          
+          {/* Number of Certs - 6/30 width on desktop (20%) */}
+          <div className="lg:col-span-6 rounded-2xl p-5 shadow-sm ring-1 ring-indigo-200/60 bg-gradient-to-br from-indigo-50 to-white h-32 flex flex-col justify-between">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-semibold text-indigo-700">Number of Certs</span>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700"><TrendingUp className="h-4 w-4" /></span>
+            </div>
+            <div className="text-2xl font-extrabold tracking-tight text-gray-900">{data.group_years_count ?? '—'}</div>
+          </div>
+          
+          {/* Bid Count - 6/30 width on desktop (20%) */}
+          <div className="lg:col-span-6 rounded-2xl p-5 shadow-sm ring-1 ring-purple-200/60 bg-gradient-to-br from-purple-50 to-white h-32 flex flex-col justify-between">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-semibold text-purple-700">Bid Count</span>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-purple-100 text-purple-700"><Users className="h-4 w-4" /></span>
+            </div>
+            <div className="text-2xl font-extrabold tracking-tight text-gray-900">{data.bid_count ?? 0}</div>
+          </div>
         </div>
       </div>
 
       {/* Main content: full-width cards */}
-      <div className="px-6 pb-6 space-y-6">
+      <div className="px-6 pb-6 space-y-4">
         <div className="rounded-2xl border p-5 shadow-sm">
           <h3 className="text-sm font-semibold text-gray-700 mb-3">Property Information</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
@@ -292,6 +321,20 @@ export default function CertificateDetailModal({ data, variant = 'modal' as 'mod
             <div>
               <div className="text-gray-500">Owner Name</div>
               <div className="font-medium">{data.owner_name ?? 'N/A'}</div>
+            </div>
+            <div>
+              <div className="text-gray-500">Jurisdiction</div>
+              <div className="font-medium">
+                {[data.county, data.parcel_city, data.parcel_state].filter(Boolean).join(', ') || 'N/A'}
+              </div>
+            </div>
+            <div>
+              <div className="text-gray-500">Tax Year</div>
+              <div className="font-medium">{data.tax_year ?? 'N/A'}</div>
+            </div>
+            <div>
+              <div className="text-gray-500">Auction Year</div>
+              <div className="font-medium">{data.auction_year ?? 'N/A'}</div>
             </div>
           </div>
         </div>
