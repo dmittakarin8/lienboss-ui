@@ -336,50 +336,102 @@ export default function CertificateDetailModal({ data, variant = 'modal' as 'mod
         </div>
       </div>
 
-      {/* Main content: full-width cards */}
+      {/* Main content: merged Property Information and Legal Description to match collapsible menu design */}
       <div className="px-6 pb-6 space-y-4">
         <div className="rounded-2xl border p-5 shadow-sm">
-          <h3 className="text-sm font-semibold text-[var(--emerald-700)] mb-3">Property Information</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-            <div>
-              <div className="text-[var(--muted-foreground)]">Property Address</div>
-              <div className="font-medium break-words text-[var(--foreground)]">{data.situs_address ?? 'N/A'}</div>
-            </div>
-            <div>
-              <div className="text-[var(--muted-foreground)]">Parcel ID</div>
-              <div className="font-medium text-[var(--foreground)]">{data.parcel_id ?? 'N/A'}</div>
-            </div>
-            <div>
-              <div className="text-[var(--muted-foreground)]">Owner Name</div>
-              <div className="font-medium text-[var(--foreground)]">{data.owner_name ?? 'N/A'}</div>
-            </div>
-            <div>
-              <div className="text-[var(--muted-foreground)]">Jurisdiction</div>
-              <div className="font-medium text-[var(--foreground)]">
-                {[data.county, data.parcel_city, data.parcel_state].filter(Boolean).join(', ') || 'N/A'}
+          <div className="space-y-4">
+            {/* Details Grid - Matching collapsible menu layout */}
+            <div className="grid grid-cols-1 md:grid-cols-8 gap-4">
+              {/* Certificate ID */}
+              <div className="space-y-2">
+                <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">Certificate ID</div>
+                <div className="text-sm text-[var(--foreground)] font-mono bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)]">
+                  {data.cert_id}
+                </div>
+              </div>
+              
+              {/* Parcel ID */}
+              <div className="space-y-2">
+                <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">Parcel ID</div>
+                <div className="text-sm text-[var(--foreground)] bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)]">
+                  {data.parcel_id || '—'}
+                </div>
+              </div>
+              
+              {/* Tax Year */}
+              <div className="space-y-2">
+                <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">Tax Year</div>
+                <div className="text-sm text-[var(--foreground)] bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)]">
+                  {data.tax_year || '—'}
+                </div>
+              </div>
+              
+              {/* State */}
+              <div className="space-y-2">
+                <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">State</div>
+                <div className="text-sm text-[var(--foreground)] bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)]">
+                  {data.state || '—'}
+                </div>
+              </div>
+              
+              {/* County */}
+              <div className="space-y-2">
+                <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">County</div>
+                <div className="text-sm text-[var(--foreground)] bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)]">
+                  {data.county || '—'}
+                </div>
+              </div>
+              
+              {/* City - moved next to County */}
+              <div className="space-y-2">
+                <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">City</div>
+                <div className="text-sm text-[var(--foreground)] bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)]">
+                  {data.parcel_city || '—'}
+                </div>
+              </div>
+              
+              {/* Bid Count - moved to the right */}
+              <div className="space-y-2">
+                <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">Bid Count</div>
+                <div className="text-sm text-[var(--foreground)] bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)]">
+                  {data.bid_count || 0}
+                </div>
+              </div>
+              
+              {/* Property Address - takes the 8th column */}
+              <div className="space-y-2">
+                <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">Property Address</div>
+                <div className="text-sm text-[var(--foreground)] bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)] break-words">
+                  {data.situs_address || '—'}
+                </div>
               </div>
             </div>
-            <div>
-              <div className="text-[var(--muted-foreground)]">Tax Year</div>
-              <div className="font-medium text-[var(--foreground)]">{data.tax_year ?? 'N/A'}</div>
+            
+            {/* Second row - Owner Name gets dedicated wider space */}
+            <div className="grid grid-cols-1 gap-4">
+              <div className="space-y-2">
+                <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">Owner Name</div>
+                <div className="text-sm text-[var(--foreground)] bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)]">
+                  {data.owner_name || '—'}
+                </div>
+              </div>
             </div>
-            <div>
-              <div className="text-[var(--muted-foreground)]">Auction Year</div>
-              <div className="font-medium text-[var(--foreground)]">{data.auction_year ?? 'N/A'}</div>
+            
+            {/* Third row - Legal Description gets dedicated wider space */}
+            <div className="grid grid-cols-1 gap-4">
+              <div className="space-y-2">
+                <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">Legal Description</div>
+                <div className="text-sm text-[var(--foreground)] bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)] whitespace-pre-wrap">
+                  {showFullLegal ? legalPreview : legalShort}
+                </div>
+                {legalPreview && legalPreview.length > 280 && (
+                  <button className="text-sm text-[var(--header-active)] mt-2" onClick={() => setShowFullLegal(v => !v)}>
+                    {showFullLegal ? 'Show less' : 'Show more'}
+                  </button>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-
-        <div className="rounded-2xl border p-5 shadow-sm">
-          <h3 className="text-sm font-semibold text-[var(--emerald-700)] mb-3">Legal Description</h3>
-          <div className="text-sm whitespace-pre-wrap bg-[var(--muted)] border-[var(--border-subtle)] rounded p-3 max-h-48 overflow-auto text-[var(--foreground)]">
-            {showFullLegal ? legalPreview : legalShort}
-          </div>
-          {legalPreview && legalPreview.length > 280 && (
-            <button className="text-sm text-[var(--header-active)] mt-2" onClick={() => setShowFullLegal(v => !v)}>
-              {showFullLegal ? 'Show less' : 'Show more'}
-            </button>
-          )}
         </div>
 
         <div className="rounded-2xl border p-5 shadow-sm">

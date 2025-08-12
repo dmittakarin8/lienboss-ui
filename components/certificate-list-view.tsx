@@ -453,7 +453,7 @@ const CertificateListView: React.FC = () => {
                                       </div>
                                     </div>
                                     
-                                    {/* County - aligns with Bid Count column */}
+                                    {/* County - aligns with Assessed Value column */}
                                     <div className="space-y-2">
                                       <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">County</div>
                                       <div className="text-sm text-[var(--foreground)] bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)]">
@@ -461,19 +461,19 @@ const CertificateListView: React.FC = () => {
                                       </div>
                                     </div>
                                     
-                                    {/* Bid Count - moved from main table */}
-                                    <div className="space-y-2">
-                                      <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">Bid Count</div>
-                                      <div className="text-sm text-[var(--foreground)] bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)]">
-                                        {certificate.bid_count || 0}
-                                      </div>
-                                    </div>
-                                    
-                                    {/* City - aligns with Assessed Value column */}
+                                    {/* City - moved next to County */}
                                     <div className="space-y-2">
                                       <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">City</div>
                                       <div className="text-sm text-[var(--foreground)] bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)]">
                                         {certificate.parcel_city || '—'}
+                                      </div>
+                                    </div>
+                                    
+                                    {/* Bid Count - moved to the right */}
+                                    <div className="space-y-2">
+                                      <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">Bid Count</div>
+                                      <div className="text-sm text-[var(--foreground)] bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)]">
+                                        {certificate.bid_count || 0}
                                       </div>
                                     </div>
                                     
