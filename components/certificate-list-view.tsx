@@ -318,15 +318,15 @@ const CertificateListView: React.FC = () => {
                             )}
                             onClick={() => toggleRowExpansion(certificate.id)}
                           >
-                            <TableCell className="w-6 px-1">
+                            <TableCell className="w-6 px-1 hover:bg-transparent">
                               <Button
                                 variant="ghost"
                                 size="sm"
                                 className={cn(
                                   "h-5 w-5 p-0 transition-all duration-200",
                                   isExpanded 
-                                    ? "bg-[var(--emerald-100)] hover:bg-[var(--emerald-200)] text-[var(--emerald-700)] border-[var(--border-strong)]" 
-                                    : "hover:bg-[var(--row-hover)] text-[var(--muted-foreground)] border-[var(--border-subtle)]"
+                                    ? "bg-[var(--emerald-100)] text-[var(--emerald-700)] border-[var(--border-strong)]" 
+                                    : "text-[var(--muted-foreground)] border-[var(--border-subtle)]"
                                 )}
                                 onClick={(e) => {
                                   e.stopPropagation()
@@ -416,7 +416,7 @@ const CertificateListView: React.FC = () => {
                           
                           {/* Expanded Row with Additional Details */}
                           {isExpanded && (
-                            <TableRow className="bg-[var(--expanded-row-bg)] border-l-[6px] border-[var(--border-strong)]">
+                            <TableRow className="bg-[var(--expanded-row-bg)] border-l-[6px] border-[var(--border-strong)] hover:bg-[var(--expanded-row-bg)]">
                               <TableCell colSpan={8} className="p-6">
                                 <div className="space-y-4">
                                   {/* Details Grid - Aligned with table columns */}
