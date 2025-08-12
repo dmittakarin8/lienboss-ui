@@ -340,8 +340,18 @@ export default function CertificateDetailModal({ data, variant = 'modal' as 'mod
       <div className="px-6 pb-6 space-y-4">
         <div className="rounded-2xl border p-5 shadow-sm">
           <div className="space-y-4">
+            {/* Parcel Address - moved to its own line above the grid */}
+            <div className="grid grid-cols-1 gap-4">
+              <div className="space-y-2">
+                <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">Parcel Address</div>
+                <div className="text-sm text-[var(--foreground)] bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)] break-words">
+                  {data.situs_address || '—'}
+                </div>
+              </div>
+            </div>
+            
             {/* Details Grid - Matching collapsible menu layout */}
-            <div className="grid grid-cols-1 md:grid-cols-8 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-7 gap-4">
               {/* Certificate ID */}
               <div className="space-y-2">
                 <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">Certificate ID</div>
@@ -395,14 +405,6 @@ export default function CertificateDetailModal({ data, variant = 'modal' as 'mod
                 <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">Bid Count</div>
                 <div className="text-sm text-[var(--foreground)] bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)]">
                   {data.bid_count || 0}
-                </div>
-              </div>
-              
-              {/* Property Address - takes the 8th column */}
-              <div className="space-y-2">
-                <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">Property Address</div>
-                <div className="text-sm text-[var(--foreground)] bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)] break-words">
-                  {data.situs_address || '—'}
                 </div>
               </div>
             </div>
