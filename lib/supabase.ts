@@ -33,6 +33,9 @@ export interface CertificateDetails {
   city: string | null
   total_face_amount_outstanding: number | null
   group_years_count: number | null
+  // New bidding timestamp fields
+  bidding_start_utc: string | null
+  bidding_end_utc: string | null
 }
 
 export interface UserWatchlist {

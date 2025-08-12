@@ -9,13 +9,16 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table'
 import { Select, SelectTrigger, SelectContent, SelectItem } from '@/components/ui/select'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { Badge } from '@/components/ui/badge'
+import { useRelativeTime } from '@/lib/hooks/use-relative-time'
+import { BiddingEndsCell } from '@/components/bidding-ends-cell'
 import { useCertificates } from '@/lib/hooks/use-certificates'
 import { useCertificatesList } from '@/components/providers/CertificatesListProvider'
 import { useSession } from '@clerk/nextjs'
 import { createSupabaseClientWithAccessToken } from '@/lib/supabase-client'
 import { useRouter } from 'next/navigation'
 
-type SortOption = 'face_amount' | 'bid_count'
+type SortOption = 'face_amount' | 'ending_soon'
 
 const CertificateListView: React.FC = () => {
   const router = useRouter()
@@ -23,15 +26,15 @@ const CertificateListView: React.FC = () => {
   const [sortBy, setSortBy] = useState<SortOption>('face_amount')
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set())
   
-  // Updated column widths to fit within max-w-7xl (1280px) - removed status column
+  // Updated column widths to fit within max-w-7xl (1280px) - added Bidding Ends column
   const columnWidths = [
-    'w-[120px]',  // Parcel Address - moved much further left, reduced from 180px
-    'w-[180px]',  // Face Amount - increased from 160px for better readability
-    'w-[180px]',  // Total Outstanding - increased from 160px for better readability
-    'w-[160px]',  // Number of Certs - increased from 140px for better readability
-    'w-[140px]',  // Bid Count - increased from 120px for better readability
-    'w-[180px]',  // Assessed Value - increased from 160px for better readability
-    'w-[140px]',  // Action - increased from 120px for better readability
+    'w-[120px]',  // Parcel Address
+    'w-[150px]',  // Bidding Ends - NEW column
+    'w-[180px]',  // Face Amount
+    'w-[180px]',  // Total Outstanding
+    'w-[160px]',  // Number of Certs
+    'w-[180px]',  // Assessed Value
+    'w-[140px]',  // Action
   ]
 
   const {
@@ -63,7 +66,7 @@ const CertificateListView: React.FC = () => {
 
   const sortLabelMap: Record<SortOption, string> = {
     face_amount: 'Face Amount (High → Low)',
-    bid_count: 'Bid Count (High → Low)'
+    ending_soon: 'Ending Soon'
   }
 
   const formatParcelAddress = (certificate: any) => {
@@ -222,7 +225,7 @@ const CertificateListView: React.FC = () => {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="face_amount">Face Amount (High → Low)</SelectItem>
-                    <SelectItem value="bid_count">Bid Count (High → Low)</SelectItem>
+                    <SelectItem value="ending_soon">Ending Soon</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -263,6 +266,17 @@ const CertificateListView: React.FC = () => {
                     <TableRow className="bg-gray-50">
                       <TableHead className="font-semibold text-gray-900 text-left w-8"></TableHead>
                       <TableHead className="font-semibold text-gray-900 text-left pl-1">Parcel Address</TableHead>
+                      <TableHead className="font-semibold text-gray-900 text-center">
+                        <Tooltip>
+                          <TooltipTrigger className="cursor-help inline-flex items-center gap-1 hover:text-blue-600 transition-colors">
+                            Bidding Ends
+                            <HelpCircle className="w-4 h-4 text-gray-400 hover:text-blue-600" />
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>End of the bidding or auction window used for prioritization.</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TableHead>
                       <TableHead className="font-semibold text-gray-900 text-right">Face Amount</TableHead>
                       <TableHead className="font-semibold text-gray-900 text-right">
                         <Tooltip>
@@ -286,7 +300,6 @@ const CertificateListView: React.FC = () => {
                           </TooltipContent>
                         </Tooltip>
                       </TableHead>
-                      <TableHead className="font-semibold text-gray-900 text-right">Bid Count</TableHead>
                       <TableHead className="font-semibold text-gray-900 text-right">Assessed Value</TableHead>
                       <TableHead className="font-semibold text-gray-900 text-center">Action</TableHead>
                     </TableRow>
@@ -336,6 +349,12 @@ const CertificateListView: React.FC = () => {
                                 </div>
                               </div>
                             </TableCell>
+                            <TableCell className="text-center">
+                              <BiddingEndsCell 
+                                biddingEndUtc={certificate.bidding_end_utc}
+                                biddingStartUtc={certificate.bidding_start_utc}
+                              />
+                            </TableCell>
                             <TableCell className="font-semibold text-gray-900 text-right whitespace-nowrap px-4">
                               {formatCurrency(certificate.face_amount)}
                             </TableCell>
@@ -351,9 +370,7 @@ const CertificateListView: React.FC = () => {
                                 '—'
                               )}
                             </TableCell>
-                            <TableCell className="font-medium text-right whitespace-nowrap px-4">
-                              {certificate.bid_count || 0}
-                            </TableCell>
+
                             <TableCell className="font-medium text-right whitespace-nowrap px-4">
                               {formatCurrency(certificate.assessed_value)}
                             </TableCell>
@@ -389,7 +406,7 @@ const CertificateListView: React.FC = () => {
                               <TableCell colSpan={8} className="p-6">
                                 <div className="space-y-4">
                                   {/* Details Grid - Aligned with table columns */}
-                                  <div className="grid grid-cols-7 gap-4">
+                                  <div className="grid grid-cols-8 gap-4">
                                     {/* Certificate ID - aligns with Parcel Address column */}
                                     <div className="space-y-2">
                                       <div className="text-xs font-medium text-emerald-700 uppercase tracking-wide">Certificate ID</div>
@@ -427,6 +444,14 @@ const CertificateListView: React.FC = () => {
                                       <div className="text-xs font-medium text-emerald-700 uppercase tracking-wide">County</div>
                                       <div className="text-sm text-gray-900 bg-white/60 px-3 py-2 rounded-md border border-emerald-200">
                                         {certificate.county || '—'}
+                                      </div>
+                                    </div>
+                                    
+                                    {/* Bid Count - moved from main table */}
+                                    <div className="space-y-2">
+                                      <div className="text-xs font-medium text-emerald-700 uppercase tracking-wide">Bid Count</div>
+                                      <div className="text-sm text-gray-900 bg-white/60 px-3 py-2 rounded-md border border-emerald-200">
+                                        {certificate.bid_count || 0}
                                       </div>
                                     </div>
                                     
@@ -549,9 +574,9 @@ const CertificateListView: React.FC = () => {
                           </div>
                           <div>
                             <p className="text-sm font-bold text-gray-900">
-                              {certificate.auction_year || 'N/A'}
+                              {certificate.bidding_end_utc ? 'Active' : 'N/A'}
                             </p>
-                            <p className="text-xs text-gray-600">Auction Year</p>
+                            <p className="text-xs text-gray-600">Bidding Status</p>
                           </div>
                         </div>
 

@@ -3,7 +3,7 @@ import { supabase, type CertificateDetails } from '@/lib/supabase'
 
 interface UseCertificatesOptions {
   minFaceAmount?: number
-  sortBy?: 'face_amount' | 'bid_count'
+  sortBy?: 'face_amount' | 'ending_soon'
   pageSize?: number
 }
 
@@ -34,9 +34,9 @@ export function useCertificates({
       setLoading(true)
       setError(null)
 
-      // Build the query
+      // Build the query using the new view
       let query = supabase
-        .from('core_certificate_details')
+        .from('certificate_details_with_bidding_times')
         .select(`
           id,
           cert_id,
@@ -63,7 +63,9 @@ export function useCertificates({
           county,
           city,
           total_face_amount_outstanding,
-          group_years_count
+          group_years_count,
+          bidding_start_utc,
+          bidding_end_utc
         `, { count: 'exact' })
         .eq('status', 'Available')
 
@@ -73,9 +75,9 @@ export function useCertificates({
       }
 
       // Apply sorting
-      if (sortBy === 'bid_count') {
-        // Server-side: push NULL bid_count to the bottom while sorting high -> low
-        query = query.order('bid_count', { ascending: false, nullsFirst: false })
+      if (sortBy === 'ending_soon') {
+        // Sort by bidding_end_utc ascending (earliest first), nulls first (will be handled client-side)
+        query = query.order('bidding_end_utc', { ascending: true, nullsFirst: true })
       } else {
         query = query.order('face_amount', { ascending: false })
       }
@@ -92,13 +94,17 @@ export function useCertificates({
       }
 
       if (data) {
-        // Optional client-side stabilization in case of driver differences
+        // Handle client-side sorting for ending_soon to move nulls to the end
         let processedData = data
-        if (sortBy === 'bid_count') {
+        if (sortBy === 'ending_soon') {
           processedData = data.sort((a, b) => {
-            const aBidCount = a.bid_count ?? 0
-            const bBidCount = b.bid_count ?? 0
-            return bBidCount - aBidCount // High to low
+            // Move nulls to the end
+            if (!a.bidding_end_utc && !b.bidding_end_utc) return 0
+            if (!a.bidding_end_utc) return 1
+            if (!b.bidding_end_utc) return -1
+            
+            // Sort by date ascending (earliest first)
+            return new Date(a.bidding_end_utc).getTime() - new Date(b.bidding_end_utc).getTime()
           })
         }
 
