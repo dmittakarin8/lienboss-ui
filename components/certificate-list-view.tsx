@@ -26,15 +26,16 @@ const CertificateListView: React.FC = () => {
   const [sortBy, setSortBy] = useState<SortOption>('face_amount')
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set())
   
-  // Updated column widths to fit within max-w-7xl (1280px) - added Bidding Ends column
+  // Fixed column widths to prevent shifting - total width: 1070px
   const columnWidths = [
-    'w-[120px]',  // Parcel Address
-    'w-[150px]',  // Bidding Ends - NEW column
-    'w-[180px]',  // Face Amount
-    'w-[180px]',  // Total Outstanding
-    'w-[160px]',  // Number of Certs
-    'w-[180px]',  // Assessed Value
-    'w-[140px]',  // Action
+    'w-[40px]',   // Chevron column - minimal width
+    'w-[220px]',  // Parcel Address - increased width for more text
+    'w-[150px]',  // Bidding Ends
+    'w-[140px]',  // Face Amount
+    'w-[160px]',  // Total Outstanding
+    'w-[120px]',  // Number of Certs
+    'w-[160px]',  // Assessed Value
+    'w-[120px]',  // Action
   ]
 
   const {
@@ -257,16 +258,16 @@ const CertificateListView: React.FC = () => {
           </div>
         ) : (
           <>
-            {/* Desktop Table View - Constrained Width */}
+            {/* Desktop Table View - Proper ShadCN Structure */}
             <div className="hidden lg:block bg-white rounded-lg border border-gray-200">
               <div className="overflow-x-auto">
-                <Table className="w-full">
+                <Table className="min-w-[1070px]">
                   <colgroup>{columnWidths.map((w, i) => (<col key={i} className={w} />))}</colgroup>
-                  <TableHeader>
-                    <TableRow className="bg-gray-50">
-                      <TableHead className="font-semibold text-gray-900 text-left w-8"></TableHead>
-                      <TableHead className="font-semibold text-gray-900 text-left pl-1">Parcel Address</TableHead>
-                      <TableHead className="font-semibold text-gray-900 text-center">
+                  <TableHeader className="sticky top-0 z-10 bg-gray-50 shadow-sm">
+                    <TableRow className="border-b border-gray-200">
+                      <TableHead className="font-semibold text-gray-900 text-left w-6 px-1 bg-gray-50"></TableHead>
+                      <TableHead className="font-semibold text-gray-900 text-left px-3 bg-gray-50">Parcel Address</TableHead>
+                      <TableHead className="font-semibold text-gray-900 text-center bg-gray-50">
                         <Tooltip>
                           <TooltipTrigger className="cursor-help inline-flex items-center gap-1 hover:text-blue-600 transition-colors">
                             Bidding Ends
@@ -277,8 +278,8 @@ const CertificateListView: React.FC = () => {
                           </TooltipContent>
                         </Tooltip>
                       </TableHead>
-                      <TableHead className="font-semibold text-gray-900 text-right">Face Amount</TableHead>
-                      <TableHead className="font-semibold text-gray-900 text-right">
+                      <TableHead className="font-semibold text-gray-900 text-right bg-gray-50">Face Amount</TableHead>
+                      <TableHead className="font-semibold text-gray-900 text-right bg-gray-50">
                         <Tooltip>
                           <TooltipTrigger className="cursor-help inline-flex items-center gap-1 hover:text-blue-600 transition-colors">
                             Total Outstanding
@@ -289,7 +290,7 @@ const CertificateListView: React.FC = () => {
                           </TooltipContent>
                         </Tooltip>
                       </TableHead>
-                      <TableHead className="font-semibold text-gray-900 text-center">
+                      <TableHead className="font-semibold text-gray-900 text-center bg-gray-50">
                         <Tooltip>
                           <TooltipTrigger className="cursor-help inline-flex items-center gap-1 hover:text-blue-600 transition-colors">
                             Number of Certs
@@ -300,8 +301,8 @@ const CertificateListView: React.FC = () => {
                           </TooltipContent>
                         </Tooltip>
                       </TableHead>
-                      <TableHead className="font-semibold text-gray-900 text-right">Assessed Value</TableHead>
-                      <TableHead className="font-semibold text-gray-900 text-center">Action</TableHead>
+                      <TableHead className="font-semibold text-gray-900 text-right bg-gray-50">Assessed Value</TableHead>
+                      <TableHead className="font-semibold text-gray-900 text-center bg-gray-50">Action</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -317,12 +318,12 @@ const CertificateListView: React.FC = () => {
                             )}
                             onClick={() => toggleRowExpansion(certificate.id)}
                           >
-                            <TableCell className="w-8">
+                            <TableCell className="w-6 px-1">
                               <Button
                                 variant="ghost"
                                 size="sm"
                                 className={cn(
-                                  "h-6 w-6 p-0 transition-all duration-200",
+                                  "h-5 w-5 p-0 transition-all duration-200",
                                   isExpanded 
                                     ? "bg-emerald-100 hover:bg-emerald-200 text-emerald-700" 
                                     : "hover:bg-gray-200 text-gray-600"
@@ -333,21 +334,31 @@ const CertificateListView: React.FC = () => {
                                 }}
                               >
                                 {isExpanded ? (
-                                  <ChevronDown className="h-4 w-4" />
+                                  <ChevronDown className="h-3 w-3" />
                                 ) : (
-                                  <ChevronRight className="h-4 w-4" />
+                                  <ChevronRight className="h-3 w-3" />
                                 )}
                               </Button>
                             </TableCell>
-                            <TableCell className="text-left pl-1">
-                              <div className="min-w-0">
-                                <div className="font-medium text-gray-900 truncate">
-                                  {parcelAddress.line1 || '—'}
-                                </div>
-                                <div className="text-xs text-gray-500 truncate">
-                                  {parcelAddress.line2}
-                                </div>
-                              </div>
+                            <TableCell className="text-left px-3">
+                              <Tooltip>
+                                <TooltipTrigger className="cursor-help">
+                                  <div className="min-w-0 max-w-[210px]">
+                                    <div className="text-sm font-medium text-gray-900 truncate">
+                                      {parcelAddress.line1 || '—'}
+                                    </div>
+                                    <div className="text-xs text-gray-500 truncate">
+                                      {parcelAddress.line2}
+                                    </div>
+                                  </div>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  <div className="max-w-xs">
+                                    <p className="font-medium">{parcelAddress.line1 || '—'}</p>
+                                    <p className="text-sm text-gray-500">{parcelAddress.line2}</p>
+                                  </div>
+                                </TooltipContent>
+                              </Tooltip>
                             </TableCell>
                             <TableCell className="text-center">
                               <BiddingEndsCell 
