@@ -18,7 +18,7 @@ const badgeVariants = cva(
         warning:
           "border-transparent bg-amber-100 text-amber-800 hover:bg-amber-200",
         ended:
-          "border-transparent bg-gray-100 text-gray-800 hover:bg-gray-200",
+          "border-transparent bg-[var(--badge-bg)] text-[var(--badge-fg)] hover:bg-[var(--badge-bg)]/80",
         "not-started":
           "border-transparent bg-blue-100 text-blue-800 hover:bg-blue-200",
       },

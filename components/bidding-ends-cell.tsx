@@ -12,7 +12,7 @@ export function BiddingEndsCell({ biddingEndUtc, biddingStartUtc }: BiddingEndsC
   const { displayText, urgencyLevel } = useRelativeTime(biddingEndUtc, biddingStartUtc)
 
   if (!biddingEndUtc) {
-    return <span className="text-gray-400">—</span>
+    return <span className="text-[var(--muted-foreground)]">—</span>
   }
 
   const getBadgeVariant = (urgencyLevel: string) => {
@@ -32,26 +32,25 @@ export function BiddingEndsCell({ biddingEndUtc, biddingStartUtc }: BiddingEndsC
     }
   }
 
-  const formatLocalDateTime = (isoString: string) => {
-    return new Date(isoString).toLocaleString()
+  const formatDate = (isoString: string) => {
+    const date = new Date(isoString)
+    return date.toLocaleDateString('en-US', { 
+      month: 'short', 
+      day: 'numeric' 
+    })
   }
 
   const tooltipContent = urgencyLevel === 'not-started' 
-    ? `Starts ${formatLocalDateTime(biddingStartUtc!)}`
-    : `Ends ${formatLocalDateTime(biddingEndUtc)}, based on jurisdiction rules`
+    ? `Starts ${formatDate(biddingStartUtc!)}`
+    : `Ends ${formatDate(biddingEndUtc)}, based on jurisdiction rules`
 
   return (
     <Tooltip>
       <TooltipTrigger className="cursor-help">
-        <div className="flex flex-col items-center gap-1">
-          <span className="text-sm font-medium">{displayText}</span>
+        <div className="flex flex-col items-center">
           {urgencyLevel !== 'none' && (
             <Badge variant={getBadgeVariant(urgencyLevel)} className="text-xs">
-              {urgencyLevel === 'critical' && 'Urgent'}
-              {urgencyLevel === 'warning' && 'Soon'}
-              {urgencyLevel === 'neutral' && 'Active'}
-              {urgencyLevel === 'ended' && 'Ended'}
-              {urgencyLevel === 'not-started' && 'Pending'}
+              {formatDate(biddingEndUtc)}
             </Badge>
           )}
         </div>

@@ -12,9 +12,9 @@ export default function WatchlistTable() {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-lg shadow">
+      <div className="bg-card rounded-lg shadow">
         <div className="px-6 py-12 text-center">
-          <div className="text-gray-500">Loading watchlist...</div>
+          <div className="text-[var(--muted-foreground)]">Loading watchlist...</div>
         </div>
       </div>
     )
@@ -22,9 +22,9 @@ export default function WatchlistTable() {
 
   if (error) {
     return (
-      <div className="bg-white rounded-lg shadow">
+      <div className="bg-card rounded-lg shadow">
         <div className="px-6 py-12 text-center">
-          <div className="text-red-500">Error loading watchlist: {error}</div>
+          <div className="text-[var(--destructive)]">Error loading watchlist: {error}</div>
         </div>
       </div>
     )
@@ -32,11 +32,11 @@ export default function WatchlistTable() {
 
   if (watchlistItems.length === 0) {
     return (
-      <div className="bg-white rounded-lg shadow">
+      <div className="bg-card rounded-lg shadow">
         <div className="px-6 py-12 text-center">
-          <Star className="mx-auto h-12 w-12 text-gray-400" />
-          <h3 className="mt-2 text-sm font-medium text-gray-900">No watchlist items</h3>
-          <p className="mt-1 text-sm text-gray-500">
+          <Star className="mx-auto h-12 w-12 text-[var(--muted-foreground)]" />
+          <h3 className="mt-2 text-sm font-medium text-[var(--foreground)]">No watchlist items</h3>
+          <p className="mt-1 text-sm text-[var(--muted-foreground)]">
             Start building your watchlist by saving certificates you&apos;re interested in.
           </p>
           <div className="mt-6">
@@ -82,38 +82,38 @@ export default function WatchlistTable() {
   }
 
   return (
-    <div className="bg-white rounded-lg shadow overflow-hidden">
-      <div className="px-6 py-4 border-b border-gray-200">
-        <h2 className="text-lg font-medium text-gray-900">
+    <div className="bg-card rounded-lg shadow overflow-hidden">
+      <div className="px-6 py-4 border-b border-[var(--border-subtle)]">
+        <h2 className="text-lg font-medium text-[var(--foreground)]">
           Your Watchlist ({watchlistItems.length} items)
         </h2>
       </div>
       
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <table className="min-w-full divide-y divide-[var(--border-subtle)]">
+          <thead className="bg-[var(--header-bg)]">
+            <tr className="border-b-2 border-[var(--border-strong)]">
+              <th className="px-6 py-3 text-left text-xs font-medium text-[var(--header-fg)] uppercase tracking-wide">
                 Certificate
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-medium text-[var(--header-fg)] uppercase tracking-wide">
                 Address
               </th>
-              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-right text-xs font-medium text-[var(--header-fg)] uppercase tracking-wide">
                 Face Amount
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-medium text-[var(--header-fg)] uppercase tracking-wide">
                 Added
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-medium text-[var(--header-fg)] uppercase tracking-wide">
                 Notes
               </th>
-              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-right text-xs font-medium text-[var(--header-fg)] uppercase tracking-wide">
                 Actions
               </th>
             </tr>
           </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
+          <tbody className="bg-white divide-y divide-[var(--border-subtle)]">
             {watchlistItems.map((item) => {
               const { address, jurisdiction } = formatAddress(
                 item.situs_address, 
@@ -123,34 +123,34 @@ export default function WatchlistTable() {
               )
               
               return (
-                <tr key={item.watchlist_id} className="hover:bg-gray-50">
+                <tr key={item.watchlist_id} className="hover:bg-[var(--row-hover)]">
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm font-medium text-gray-900">
+                    <div className="text-sm font-medium text-[var(--foreground)]">
                       {item.cert_id}
                     </div>
                   </td>
                   <td className="px-6 py-4">
-                    <div className="text-sm text-gray-900">
+                    <div className="text-sm text-[var(--foreground)]">
                       {address !== '—' ? address : '—'}
                     </div>
                     {jurisdiction !== '—' && (
-                      <div className="text-sm text-gray-500">
+                      <div className="text-sm text-[var(--muted-foreground)]">
                         {jurisdiction}
                       </div>
                     )}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right">
-                    <div className="text-sm font-medium text-gray-900">
+                    <div className="text-sm font-medium text-[var(--foreground)]">
                       {formatCurrency(item.face_amount)}
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-500">
+                    <div className="text-sm text-[var(--muted-foreground)]">
                       {formatDate(item.added_to_watchlist)}
                     </div>
                   </td>
                   <td className="px-6 py-4">
-                    <div className="text-sm text-gray-500 max-w-xs truncate">
+                    <div className="text-sm text-[var(--muted-foreground)] max-w-xs truncate">
                       {item.notes || '—'}
                     </div>
                   </td>
@@ -158,16 +158,16 @@ export default function WatchlistTable() {
                     <div className="flex items-center justify-end space-x-2">
                       <Link
                         href={`/certificates/${item.cert_id}`}
-                        className="text-primary hover:text-primary/80"
+                        className="text-[var(--header-active)] hover:text-[var(--header-active)]/80"
                       >
-                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0 ring-1 ring-[var(--border-subtle)] hover:ring-[var(--border-strong)]">
                           <ExternalLink className="h-4 w-4" />
                         </Button>
                       </Link>
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-8 w-8 p-0 text-red-600 hover:text-red-800 hover:bg-red-50"
+                        className="h-8 w-8 p-0 text-[var(--destructive)] hover:text-[var(--destructive)]/80 hover:bg-[var(--destructive)]/10 ring-1 ring-[var(--border-subtle)] hover:ring-[var(--border-strong)]"
                         disabled={removingItems.has(item.watchlist_id)}
                         onClick={() => {
                           // TODO: Implement remove from watchlist functionality

@@ -1,73 +1,133 @@
-/* THEME: Verdant Opulence (emerald luxury; no gold) */
+/* ===== Verdant Opulence — brand-accurate, tuned for data UI ===== */
 :root {
   --radius: 12px;
 
-  --background: hsl(40 40% 99%);      /* ivory parchment */
-  --foreground: hsl(160 10% 16%);     /* deep green-black */
-  --card: hsl(0 0% 100%);
-  --card-foreground: hsl(160 10% 16%);
-  --popover: hsl(0 0% 100%);
-  --popover-foreground: hsl(160 10% 16%);
+  /* BRAND COLORS (exact) */
+  --logo-blue: #3c5cd5;
+  --logo-mint: #b4e1c9;
+  --logo-gold: #e6b639;
+  --emerald:   #209d51;  /* primary */
 
-  --emerald: hsl(158 64% 36%);
-  --jade:    hsl(164 56% 42%);
-  --platinum: hsl(210 6% 72%);
+  /* Derivatives */
+  --emerald-50:  #f0fbf6;
+  --emerald-100: #e6f7ef;
+  --emerald-200: #d6f1e5;
+  --emerald-300: #b9e6d1;
+  --emerald-400: #79d2ad;
+  --emerald-500: var(--emerald);
+  --emerald-600: #1a7f43;
+  --emerald-700: #146637;
+  --emerald-800: #0f4e2b;
 
-  --primary: var(--emerald);
-  --primary-foreground: hsl(0 0% 100%);
-  --secondary: hsl(160 20% 94%);      /* vellum wash */
-  --secondary-foreground: hsl(160 10% 26%);
-  --muted: hsl(160 16% 92%);
-  --muted-foreground: hsl(160 6% 38%);
-  --accent: hsl(164 40% 90%);         /* jade tint */
-  --accent-foreground: hsl(160 20% 26%);
-  --destructive: hsl(2 84% 56%);
-  --destructive-foreground: hsl(0 0% 100%);
+  --royal-50:   #eef2ff;
+  --royal-100:  #e0e7ff;
+  --royal-600:  var(--logo-blue);
 
-  --border: hsl(160 10% 86%);         /* soft sage edge */
-  --input: hsl(160 10% 86%);
-  --ring: hsl(158 64% 40%);
+  --gold-400:   #f3cf57;
+  --gold-500:   var(--logo-gold);
+  --gold-600:   #caa12e;
+
+  /* Surfaces & text (light) */
+  --background: #fffdf8;            /* soft ivory (readable for data) */
+  --foreground: #13251b;            /* green-black */
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+
+  /* Core roles */
+  --primary: var(--emerald-500);
+  --primary-foreground: #ffffff;
+  --secondary: #f4faf6;             /* mint vellum */
+  --secondary-foreground: #183226;
+
+  --muted: #f6f8f7;
+  --muted-foreground: #4a5d53;
+  --accent: #edf6f0;                /* jade tint */
+  --accent-foreground: #1f3329;
+
+  --destructive: #e25555;
+  --destructive-foreground: #ffffff;
+
+  /* Data UI tokens (used by lists/tables) */
+  --header-bg: #f3f6ff;             /* subtle royal blue tint */
+  --header-fg: #0f1733;             /* near-black with blue bias */
+  --header-active: var(--royal-600);/* active/sorted header label */
+
+  --border-subtle: #dde6e1;
+  --border-strong: #a5c9ba;         /* emerald-leaning */
+  --row-alt: #f9fdfb;               /* zebra alt */
+  --row-hover: #eef8f2;             /* mint hover */
+  --focus-ring: #9ad8be;            /* soft emerald ring */
+  --badge-bg: #e8f4ed;
+  --badge-fg: var(--emerald-700);
+
+  /* Gold highlight moments */
+  --highlight: var(--gold-500);
+  --highlight-foreground: #1a1200;
+
+  /* Generic borders/inputs/ring */
+  --border: var(--border-subtle);
+  --input: var(--border-subtle);
+  --ring: var(--focus-ring);
+  
+  /* Expanded row background for better contrast */
+  --expanded-row-bg: var(--royal-50);
 }
 
 .dark {
-  /* Ledger dark body */
+  /* Ledger dark body (preference) */
   --background: hsl(222 10% 10%);
-  --foreground: hsl(0 0% 96%);
+  --foreground: #f6f7f6;
   --card: hsl(222 10% 12%);
-  --card-foreground: hsl(0 0% 96%);
+  --card-foreground: var(--foreground);
   --popover: hsl(222 10% 12%);
-  --popover-foreground: hsl(0 0% 96%);
+  --popover-foreground: var(--foreground);
 
-  --primary: hsl(158 66% 44%);        /* brighter emerald for dark */
-  --primary-foreground: hsl(0 0% 98%);
+  --primary: #2ec173;               /* brighter emerald for dark */
+  --primary-foreground: #06120c;
 
-  --secondary: hsl(160 8% 16%);       /* forest panels */
-  --secondary-foreground: hsl(0 0% 96%);
-  --muted: hsl(160 8% 16%);
-  --muted-foreground: hsl(0 0% 72%);
-  --accent: hsl(162 10% 18%);
-  --accent-foreground: hsl(0 0% 98%);
+  --secondary: hsl(222 10% 16%);
+  --secondary-foreground: #f6f7f6;
+  --muted: hsl(222 10% 16%);
+  --muted-foreground: #b5beb9;
+  --accent: hsl(222 10% 18%);
+  --accent-foreground: #f6f7f6;
 
-  --destructive: hsl(2 84% 56%);
-  --destructive-foreground: hsl(0 0% 98%);
+  --destructive: #ef6464;
+  --destructive-foreground: #0a0a0a;
 
-  --border: hsl(160 8% 22%);
-  --input: hsl(160 8% 24%);
-  --ring: hsl(158 66% 50%);
+  /* Dark data UI */
+  --header-bg: #131622;             /* deep royal-leaning header */
+  --header-fg: #e9ecff;
+  --header-active: #aebdff;
+
+  --border-subtle: #27302c;
+  --border-strong: #335a4a;
+  --row-alt: #0f1214;
+  --row-hover: #13201a;
+  --focus-ring: #3ed391;
+  --badge-bg: #0f1513;
+  --badge-fg: #cbeedd;
+
+  --border: var(--border-subtle);
+  --input: var(--border-subtle);
+  --ring: var(--focus-ring);
+  
+  /* Expanded row background for better contrast */
+  --expanded-row-bg: #1a1f3a;
 }
 
-/* ===== Metallic Sheen Helpers ===== */
+/* ===== Metallic Sheen helpers (gold + emerald) ===== */
 .gold-sheen {
   background-image:
     linear-gradient(140deg, hsla(0,0%,100%,0.30), hsla(0,0%,100%,0) 35%),
-    linear-gradient( to bottom, hsl(45 92% 52%), hsl(41 92% 42%));
+    linear-gradient(to bottom, var(--gold-400), var(--gold-600));
 }
-
-.gold-edge { 
-  box-shadow: inset 0 0 0 1px hsl(45 30% 65% / 40%); 
+.emerald-sheen {
+  background-image:
+    linear-gradient(140deg, hsla(0,0%,100%,0.25), hsla(0,0%,100%,0) 40%),
+    linear-gradient(to bottom, #36c289, #0f4e2b);
 }
-
-.platinum-stroke { 
-  box-shadow: inset 0 0 0 1px hsl(210 6% 72% / 50%); 
-}
-
+.gold-edge { box-shadow: inset 0 0 0 1px rgba(230,182,57,0.45); }   /* logo gold tint */
+.platinum-stroke { box-shadow: inset 0 0 0 1px rgba(60,92,213,0.25); }/* royal-blue platinum-ish */

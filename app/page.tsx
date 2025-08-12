@@ -8,18 +8,18 @@ import Header from "@/components/layout/Header"
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 to-teal-100">
+    <div className="min-h-screen bg-gradient-to-br from-[var(--emerald-50)] to-[var(--emerald-100)]">
       {/* Header */}
       <Header variant="homepage" />
 
       {/* Hero Section */}
       <section className="py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-5xl font-bold text-gray-900 mb-6">
+          <h1 className="text-5xl font-bold text-[var(--foreground)] mb-6">
             All Your Tax Lien Data
-            <span className="text-emerald-600 block mt-2">in One Place</span>
+            <span className="text-[var(--primary)] block mt-2">in One Place</span>
           </h1>
-          <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+          <p className="text-xl text-[var(--muted-foreground)] mb-8 max-w-3xl mx-auto">
             Search and track tax lien auction data from multiple platforms and jurisdictions in one searchable interface.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -50,10 +50,10 @@ export default function HomePage() {
       <section className="py-16 bg-white/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-6">
+            <h2 className="text-4xl font-bold text-[var(--foreground)] mb-6">
               Growing Coverage
             </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+            <p className="text-xl text-[var(--muted-foreground)] max-w-3xl mx-auto">
               We&apos;re continuously expanding our coverage with new jurisdictions and states being added regularly.
             </p>
           </div>
@@ -65,7 +65,7 @@ export default function HomePage() {
                 <div className="w-16 h-16 bg-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:bg-emerald-200 transition-colors">
                   <MapPin className="w-8 h-8 text-emerald-600" />
                 </div>
-                <div className="text-4xl font-bold text-gray-900 mb-2">
+                <div className="text-4xl font-bold text-[var(--foreground)] mb-2">
                   303+
                 </div>
                 <CardTitle>Jurisdictions</CardTitle>
@@ -109,7 +109,7 @@ export default function HomePage() {
             <h2 className="text-3xl font-bold text-gray-900 mb-4">
               Why Choose LienBoss?
             </h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            <p className="text-lg text-[var(--muted-foreground)] max-w-2xl mx-auto">
               Our platform provides everything you need to succeed in tax lien investing
             </p>
           </div>
@@ -181,7 +181,7 @@ export default function HomePage() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-gray-900 text-white py-12">
+      <footer className="bg-[var(--foreground)] text-[var(--background)] py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <div className="flex justify-center mb-4">
@@ -193,13 +193,13 @@ export default function HomePage() {
                 className="h-10 w-auto filter brightness-0 invert"
               />
             </div>
-            <p className="text-gray-400 mb-6">
+            <p className="text-[var(--muted-foreground)] mb-6">
               The premier platform for tax lien certificate data and analytics
             </p>
-            <div className="flex justify-center space-x-6 text-sm text-gray-400">
-              <Link href="/privacy" className="hover:text-white">Privacy Policy</Link>
-              <Link href="/terms" className="hover:text-white">Terms of Service</Link>
-              <Link href="/contact" className="hover:text-white">Contact</Link>
+            <div className="flex justify-center space-x-6 text-sm text-[var(--muted-foreground)]">
+              <Link href="/privacy" className="hover:text-[var(--background)]">Privacy Policy</Link>
+              <Link href="/terms" className="hover:text-[var(--background)]">Terms of Service</Link>
+              <Link href="/contact" className="hover:text-[var(--background)]">Contact</Link>
             </div>
           </div>
         </div>

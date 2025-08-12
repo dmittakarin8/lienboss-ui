@@ -50,7 +50,7 @@ export default function Header({ variant = 'homepage' }: HeaderProps) {
   }
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm shadow-md border-b border-gray-200">
+    <header className="sticky top-0 z-50 bg-card/95 backdrop-blur-sm shadow-md border-b border-[var(--border-subtle)]">
       <div className="max-w-7xl mx-auto h-16 px-5 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-full">
           {/* Left Side - Logo and Brand */}
@@ -110,8 +110,8 @@ export default function Header({ variant = 'homepage' }: HeaderProps) {
               </Button>
               
               {isWatchlistOpen && (
-                <div className="absolute top-full right-0 mt-2 w-80 bg-white rounded-md shadow-lg border border-gray-200 py-2 z-50">
-                  <div className="px-4 py-2 text-sm text-muted-foreground border-b border-gray-100">
+                <div className="absolute top-full right-0 mt-2 w-80 bg-popover rounded-md shadow-lg border border-[var(--border-subtle)] py-2 z-50">
+                  <div className="px-4 py-2 text-sm text-[var(--muted-foreground)] border-b border-[var(--border-subtle)]">
                     Recent items
                   </div>
                   
@@ -133,24 +133,24 @@ export default function Header({ variant = 'homepage' }: HeaderProps) {
                           <Link
                             key={item.watchlist_id}
                             href={`/certificates/${item.cert_id}`}
-                            className="block px-4 py-3 hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-b-0"
+                            className="block px-4 py-3 hover:bg-[var(--row-hover)] transition-colors border-b border-[var(--border-subtle)] last:border-b-0"
                             onClick={() => setIsWatchlistOpen(false)}
                           >
                             <div className="flex items-start justify-between">
                               <div className="flex-1 min-w-0">
-                                <div className="font-semibold text-sm text-gray-900 truncate">
+                                <div className="font-semibold text-sm text-[var(--foreground)] truncate">
                                   {item.cert_id}
                                 </div>
-                                <div className="text-xs text-muted-foreground mt-1 truncate">
+                                <div className="text-xs text-[var(--muted-foreground)] mt-1 truncate">
                                   {address !== '—' ? address : 'Certificate details loading...'}
                                 </div>
                                 {item.notes && (
-                                  <div className="text-xs text-blue-600 mt-1 italic">
+                                  <div className="text-xs text-[var(--header-active)] mt-1 italic">
                                     {item.notes}
                                   </div>
                                 )}
                               </div>
-                              <div className="text-sm font-medium text-gray-900 ml-3 text-right">
+                              <div className="text-sm font-medium text-[var(--foreground)] ml-3 text-right">
                                 {item.face_amount ? formatCurrency(item.face_amount) : '—'}
                               </div>
                             </div>
@@ -208,7 +208,7 @@ export default function Header({ variant = 'homepage' }: HeaderProps) {
 
       {/* Mobile Menu */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden border-t border-gray-200 bg-white">
+        <div className="lg:hidden border-t border-[var(--border-subtle)] bg-card">
           <div className="px-5 py-4 space-y-3">
             {navigation.map((item) => {
               const IconComponent = item.icon
@@ -258,7 +258,7 @@ export default function Header({ variant = 'homepage' }: HeaderProps) {
                         className="block pl-3 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
                         onClick={() => setIsMobileMenuOpen(false)}
                       >
-                        <div className="font-medium text-gray-900">
+                        <div className="font-medium text-[var(--foreground)]">
                           {item.cert_id}
                         </div>
                         <div className="text-xs truncate">

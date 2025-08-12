@@ -230,27 +230,27 @@ export default function CertificateDetailModal({ data, variant = 'modal' as 'mod
       <div className="border-b p-6">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 text-xs text-gray-500 mb-2">
+            <div className="flex items-center gap-2 text-xs text-[var(--muted-foreground)] mb-2">
               <Link href="/certificates" className="hover:underline">Certificates</Link>
               <span>/</span>
               <span>{data.cert_id}</span>
             </div>
             <div className="flex items-center gap-2 mb-2">
               {variant === 'modal' && (
-                <button type="button" className="p-2 rounded hover:bg-gray-100" onClick={closeModal} aria-label="Close">
+                <button type="button" className="p-2 rounded hover:bg-[var(--row-hover)]" onClick={closeModal} aria-label="Close">
                   <X className="h-5 w-5" />
                 </button>
               )}
               <h1 className="text-2xl font-bold tracking-tight">Tax Lien Certificate</h1>
               <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700">Active Certificate</span>
             </div>
-            <div className="text-sm text-gray-600 mb-3 truncate">
+            <div className="text-sm text-[var(--muted-foreground)] mb-3 truncate">
               {data.situs_address || jurisdiction}
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="px-2 py-1 rounded bg-gray-100 text-gray-700">{data.cert_id}</span>
-              {data.vendor_platform && <span className="px-2 py-1 rounded bg-gray-100 text-gray-700">{data.vendor_platform}</span>}
-              <span className="px-2 py-1 rounded bg-gray-100 text-gray-700">Yield N/A</span>
+              <span className="px-2 py-1 rounded bg-[var(--badge-bg)] text-[var(--badge-fg)] border border-[var(--border-strong)]">{data.cert_id}</span>
+              {data.vendor_platform && <span className="px-2 py-1 rounded bg-[var(--badge-bg)] text-[var(--badge-fg)] border border-[var(--border-strong)]">{data.vendor_platform}</span>}
+              <span className="px-2 py-1 rounded bg-[var(--badge-bg)] text-[var(--badge-fg)] border border-[var(--border-strong)]">Yield N/A</span>
             </div>
           </div>
           <div className="flex flex-col items-end gap-2">
@@ -295,7 +295,7 @@ export default function CertificateDetailModal({ data, variant = 'modal' as 'mod
               <span className="text-xs font-semibold text-green-700">Face Amount</span>
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-green-100 text-green-700"><DollarSign className="h-4 w-4" /></span>
             </div>
-            <div className="text-2xl font-extrabold tracking-tight text-gray-900">{formatCurrency(data.face_amount)}</div>
+            <div className="text-2xl font-extrabold tracking-tight text-[var(--foreground)]">{formatCurrency(data.face_amount)}</div>
           </div>
           
           {/* Total Outstanding - 6/30 width on desktop (20%) */}
@@ -304,7 +304,7 @@ export default function CertificateDetailModal({ data, variant = 'modal' as 'mod
               <span className="text-xs font-semibold text-orange-700">Total Outstanding</span>
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-orange-100 text-orange-700"><DollarSign className="h-4 w-4" /></span>
             </div>
-            <div className="text-2xl font-extrabold tracking-tight text-gray-900">{formatCurrency(data.total_face_amount_outstanding)}</div>
+            <div className="text-2xl font-extrabold tracking-tight text-[var(--foreground)]">{formatCurrency(data.total_face_amount_outstanding)}</div>
           </div>
           
           {/* Assessed Value - 6/30 width on desktop (20%) */}
@@ -313,7 +313,7 @@ export default function CertificateDetailModal({ data, variant = 'modal' as 'mod
               <span className="text-xs font-semibold text-blue-700">Assessed Value</span>
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-blue-100 text-blue-700"><TrendingUp className="h-4 w-4" /></span>
             </div>
-            <div className="text-2xl font-extrabold tracking-tight text-gray-900">{formatCurrency(data.assessed_value)}</div>
+            <div className="text-2xl font-extrabold tracking-tight text-[var(--foreground)]">{formatCurrency(data.assessed_value)}</div>
           </div>
           
           {/* Number of Certs - 6/30 width on desktop (20%) */}
@@ -322,7 +322,7 @@ export default function CertificateDetailModal({ data, variant = 'modal' as 'mod
               <span className="text-xs font-semibold text-indigo-700">Number of Certs</span>
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700"><TrendingUp className="h-4 w-4" /></span>
             </div>
-            <div className="text-2xl font-extrabold tracking-tight text-gray-900">{data.group_years_count ?? '—'}</div>
+            <div className="text-2xl font-extrabold tracking-tight text-[var(--foreground)]">{data.group_years_count ?? '—'}</div>
           </div>
           
           {/* Bid Count - 6/30 width on desktop (20%) */}
@@ -331,7 +331,7 @@ export default function CertificateDetailModal({ data, variant = 'modal' as 'mod
               <span className="text-xs font-semibold text-purple-700">Bid Count</span>
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-purple-100 text-purple-700"><Users className="h-4 w-4" /></span>
             </div>
-            <div className="text-2xl font-extrabold tracking-tight text-gray-900">{data.bid_count ?? 0}</div>
+            <div className="text-2xl font-extrabold tracking-tight text-[var(--foreground)]">{data.bid_count ?? 0}</div>
           </div>
         </div>
       </div>
@@ -339,44 +339,44 @@ export default function CertificateDetailModal({ data, variant = 'modal' as 'mod
       {/* Main content: full-width cards */}
       <div className="px-6 pb-6 space-y-4">
         <div className="rounded-2xl border p-5 shadow-sm">
-          <h3 className="text-sm font-semibold text-gray-700 mb-3">Property Information</h3>
+          <h3 className="text-sm font-semibold text-[var(--emerald-700)] mb-3">Property Information</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
             <div>
-              <div className="text-gray-500">Property Address</div>
-              <div className="font-medium break-words">{data.situs_address ?? 'N/A'}</div>
+              <div className="text-[var(--muted-foreground)]">Property Address</div>
+              <div className="font-medium break-words text-[var(--foreground)]">{data.situs_address ?? 'N/A'}</div>
             </div>
             <div>
-              <div className="text-gray-500">Parcel ID</div>
-              <div className="font-medium">{data.parcel_id ?? 'N/A'}</div>
+              <div className="text-[var(--muted-foreground)]">Parcel ID</div>
+              <div className="font-medium text-[var(--foreground)]">{data.parcel_id ?? 'N/A'}</div>
             </div>
             <div>
-              <div className="text-gray-500">Owner Name</div>
-              <div className="font-medium">{data.owner_name ?? 'N/A'}</div>
+              <div className="text-[var(--muted-foreground)]">Owner Name</div>
+              <div className="font-medium text-[var(--foreground)]">{data.owner_name ?? 'N/A'}</div>
             </div>
             <div>
-              <div className="text-gray-500">Jurisdiction</div>
-              <div className="font-medium">
+              <div className="text-[var(--muted-foreground)]">Jurisdiction</div>
+              <div className="font-medium text-[var(--foreground)]">
                 {[data.county, data.parcel_city, data.parcel_state].filter(Boolean).join(', ') || 'N/A'}
               </div>
             </div>
             <div>
-              <div className="text-gray-500">Tax Year</div>
-              <div className="font-medium">{data.tax_year ?? 'N/A'}</div>
+              <div className="text-[var(--muted-foreground)]">Tax Year</div>
+              <div className="font-medium text-[var(--foreground)]">{data.tax_year ?? 'N/A'}</div>
             </div>
             <div>
-              <div className="text-gray-500">Auction Year</div>
-              <div className="font-medium">{data.auction_year ?? 'N/A'}</div>
+              <div className="text-[var(--muted-foreground)]">Auction Year</div>
+              <div className="font-medium text-[var(--foreground)]">{data.auction_year ?? 'N/A'}</div>
             </div>
           </div>
         </div>
 
         <div className="rounded-2xl border p-5 shadow-sm">
-          <h3 className="text-sm font-semibold text-gray-700 mb-3">Legal Description</h3>
-          <div className="text-sm whitespace-pre-wrap bg-gray-50 border rounded p-3 max-h-48 overflow-auto">
+          <h3 className="text-sm font-semibold text-[var(--emerald-700)] mb-3">Legal Description</h3>
+          <div className="text-sm whitespace-pre-wrap bg-[var(--muted)] border-[var(--border-subtle)] rounded p-3 max-h-48 overflow-auto text-[var(--foreground)]">
             {showFullLegal ? legalPreview : legalShort}
           </div>
           {legalPreview && legalPreview.length > 280 && (
-            <button className="text-sm text-blue-600 mt-2" onClick={() => setShowFullLegal(v => !v)}>
+            <button className="text-sm text-[var(--header-active)] mt-2" onClick={() => setShowFullLegal(v => !v)}>
               {showFullLegal ? 'Show less' : 'Show more'}
             </button>
           )}

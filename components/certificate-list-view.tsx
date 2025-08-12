@@ -153,10 +153,10 @@ const CertificateListView: React.FC = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Error Loading Certificates</h2>
-          <p className="text-gray-600 mb-4">{error}</p>
+          <h2 className="text-xl font-semibold text-[var(--foreground)] mb-2">Error Loading Certificates</h2>
+          <p className="text-[var(--muted-foreground)] mb-4">{error}</p>
           <Button onClick={refresh}>Try Again</Button>
         </div>
       </div>
@@ -166,35 +166,35 @@ const CertificateListView: React.FC = () => {
   return (
     <TooltipProvider>
       <div>
-        {/* Prominent Certificate Count - Centered */}
+        {/* Prominent Certificate Count - Centered with Prestige Gradient */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">
+          <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-[var(--primary)] via-[var(--emerald-400)] to-[var(--highlight)] bg-clip-text text-transparent">
             {totalCount.toLocaleString()} Certificates Available
           </h1>
           {hasActiveFilters && (
-            <p className="text-lg text-blue-600 font-semibold">
+            <p className="text-lg text-[var(--header-active)] font-semibold">
               {certificates.length.toLocaleString()} matching your filters
             </p>
           )}
         </div>
 
         {/* Controls Bar */}
-        <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
+        <div className="bg-card rounded-lg border-[var(--border-subtle)] p-6 mb-6">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
               <div className="flex items-center space-x-2">
-                <Filter className="w-4 h-4 text-gray-500" />
-                <span className="text-sm font-medium text-gray-700">Filters:</span>
+                <Filter className="w-4 h-4 text-[var(--muted-foreground)]" />
+                <span className="text-sm font-medium text-[var(--foreground)]/80">Filters:</span>
               </div>
               
               <div className="flex items-center space-x-2">
-                <span className="text-sm text-gray-600">Min Face Amount:</span>
+                <span className="text-sm text-[var(--muted-foreground)]">Min Face Amount:</span>
                 <div className="flex items-center space-x-1">
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => adjustFaceAmount(-1000)}
-                    className="h-8 w-8 p-0"
+                    className="h-8 w-8 p-0 ring-1 ring-[var(--border-subtle)] hover:ring-[var(--border-strong)]"
                   >
                     <Minus className="w-3 h-3" />
                   </Button>
@@ -203,13 +203,13 @@ const CertificateListView: React.FC = () => {
                     value={minFaceAmount > 0 ? minFaceAmount.toLocaleString() : ''}
                     onChange={handleFaceAmountChange}
                     placeholder="0"
-                    className="w-24 h-8 text-center"
+                    className="w-24 h-8 text-center border-[var(--input)] focus-visible:ring-[var(--ring)]"
                   />
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => adjustFaceAmount(1000)}
-                    className="h-8 w-8 p-0"
+                    className="h-8 w-8 p-0 ring-1 ring-[var(--border-subtle)] hover:ring-[var(--border-strong)]"
                   >
                     <Plus className="w-3 h-3" />
                   </Button>
@@ -219,9 +219,9 @@ const CertificateListView: React.FC = () => {
 
             <div className="flex items-center space-x-4">
               <div className="flex items-center space-x-2">
-                <span className="text-sm text-gray-600">Sort by:</span>
+                <span className="text-sm text-[var(--muted-foreground)]">Sort by:</span>
                 <Select value={sortBy} onValueChange={(value: string) => setSortBy(value as SortOption)}>
-                  <SelectTrigger className="w-48">
+                  <SelectTrigger className="w-48 border-[var(--input)] focus-visible:ring-[var(--ring)]">
                     {sortLabelMap[sortBy]}
                   </SelectTrigger>
                   <SelectContent>
@@ -243,13 +243,13 @@ const CertificateListView: React.FC = () => {
         {/* Certificates Display */}
         {certificates.length === 0 && !loading ? (
           <div className="flex flex-col items-center justify-center py-16">
-            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-              <Filter className="w-8 h-8 text-gray-400" />
+            <div className="w-16 h-16 bg-[var(--muted)] rounded-full flex items-center justify-center mb-4">
+              <Filter className="w-8 h-8 text-[var(--muted-foreground)]" />
             </div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+            <h3 className="text-lg font-semibold text-[var(--foreground)] mb-2">
               No certificates match your criteria
             </h3>
-            <p className="text-sm text-gray-600 text-center mb-4">
+            <p className="text-sm text-[var(--muted-foreground)] text-center mb-4">
               Try adjusting your filters to see more results.
             </p>
             <Button onClick={clearFilters} variant="outline">
@@ -259,50 +259,50 @@ const CertificateListView: React.FC = () => {
         ) : (
           <>
             {/* Desktop Table View - Proper ShadCN Structure */}
-            <div className="hidden lg:block bg-white rounded-lg border border-gray-200">
+            <div className="hidden lg:block bg-card rounded-lg border-[var(--border-subtle)]">
               <div className="overflow-x-auto">
                 <Table className="min-w-[1070px]">
                   <colgroup>{columnWidths.map((w, i) => (<col key={i} className={w} />))}</colgroup>
-                  <TableHeader className="bg-gray-50">
-                    <TableRow className="border-b border-gray-200">
-                      <TableHead className="font-semibold text-gray-900 text-left w-6 px-1 bg-gray-50"></TableHead>
-                      <TableHead className="font-semibold text-gray-900 text-left px-3 bg-gray-50">Parcel Address</TableHead>
-                      <TableHead className="font-semibold text-gray-900 text-center bg-gray-50">
+                  <TableHeader className="bg-[var(--header-bg)]">
+                    <TableRow className="border-b-2 border-[var(--border-strong)]">
+                      <TableHead className="font-semibold text-[var(--header-fg)] text-left w-6 px-1 bg-[var(--header-bg)]"></TableHead>
+                      <TableHead className="font-semibold text-[var(--header-fg)] text-left px-3 bg-[var(--header-bg)]">Parcel Address</TableHead>
+                      <TableHead className="font-semibold text-[var(--header-fg)] text-center bg-[var(--header-bg)] uppercase tracking-wide">
                         <Tooltip>
-                          <TooltipTrigger className="cursor-help inline-flex items-center gap-1 hover:text-blue-600 transition-colors">
+                          <TooltipTrigger className="cursor-help inline-flex items-center gap-1 hover:text-[var(--header-active)] transition-colors">
                             Bidding Ends
-                            <HelpCircle className="w-4 h-4 text-gray-400 hover:text-blue-600" />
+                            <HelpCircle className="w-4 h-4 text-[var(--muted-foreground)] hover:text-[var(--header-active)]" />
                           </TooltipTrigger>
                           <TooltipContent>
                             <p>End of the bidding or auction window used for prioritization.</p>
                           </TooltipContent>
                         </Tooltip>
                       </TableHead>
-                      <TableHead className="font-semibold text-gray-900 text-right bg-gray-50">Face Amount</TableHead>
-                      <TableHead className="font-semibold text-gray-900 text-right bg-gray-50">
+                      <TableHead className="font-semibold text-[var(--header-fg)] text-right bg-[var(--header-bg)]">Face Amount</TableHead>
+                      <TableHead className="font-semibold text-[var(--header-fg)] text-right bg-[var(--header-bg)] uppercase tracking-wide">
                         <Tooltip>
-                          <TooltipTrigger className="cursor-help inline-flex items-center gap-1 hover:text-blue-600 transition-colors">
+                          <TooltipTrigger className="cursor-help inline-flex items-center gap-1 hover:text-[var(--header-active)] transition-colors">
                             Total Outstanding
-                            <HelpCircle className="w-4 h-4 text-gray-400 hover:text-blue-600" />
+                            <HelpCircle className="w-4 h-4 text-[var(--muted-foreground)] hover:text-[var(--header-active)]" />
                           </TooltipTrigger>
                           <TooltipContent>
                             <p>Sum of all lien face amounts recorded for this parcel across all tax years.</p>
                           </TooltipContent>
                         </Tooltip>
                       </TableHead>
-                      <TableHead className="font-semibold text-gray-900 text-center bg-gray-50">
+                      <TableHead className="font-semibold text-[var(--header-fg)] text-center bg-[var(--header-bg)] uppercase tracking-wide">
                         <Tooltip>
-                          <TooltipTrigger className="cursor-help inline-flex items-center gap-1 hover:text-blue-600 transition-colors">
+                          <TooltipTrigger className="cursor-help inline-flex items-center gap-1 hover:text-[var(--header-active)] transition-colors">
                             # of Certs
-                            <HelpCircle className="w-4 h-4 text-gray-400 hover:text-blue-600" />
+                            <HelpCircle className="w-4 h-4 text-[var(--muted-foreground)] hover:text-[var(--header-active)]" />
                           </TooltipTrigger>
                           <TooltipContent>
                             <p>Count of certificates (tax years) linked to this parcel.</p>
                           </TooltipContent>
                         </Tooltip>
                       </TableHead>
-                      <TableHead className="font-semibold text-gray-900 text-right bg-gray-50">Assessed Value</TableHead>
-                      <TableHead className="font-semibold text-gray-900 text-center bg-gray-50">Action</TableHead>
+                      <TableHead className="font-semibold text-[var(--header-fg)] text-right bg-[var(--header-bg)]">Assessed Value</TableHead>
+                      <TableHead className="font-semibold text-[var(--header-fg)] text-center bg-[var(--header-bg)]">Action</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -313,8 +313,8 @@ const CertificateListView: React.FC = () => {
                         <React.Fragment key={`${certificate.id}-${index}`}>
                           <TableRow 
                             className={cn(
-                              "hover:bg-gray-50 transition-colors cursor-pointer", 
-                              index % 2 === 0 ? "bg-white" : "bg-gray-50/30"
+                              "hover:bg-[var(--row-hover)] transition-colors cursor-pointer", 
+                              index % 2 === 0 ? "bg-white" : "bg-[var(--row-alt)]"
                             )}
                             onClick={() => toggleRowExpansion(certificate.id)}
                           >
@@ -325,8 +325,8 @@ const CertificateListView: React.FC = () => {
                                 className={cn(
                                   "h-5 w-5 p-0 transition-all duration-200",
                                   isExpanded 
-                                    ? "bg-emerald-100 hover:bg-emerald-200 text-emerald-700" 
-                                    : "hover:bg-gray-200 text-gray-600"
+                                    ? "bg-[var(--emerald-100)] hover:bg-[var(--emerald-200)] text-[var(--emerald-700)] border-[var(--border-strong)]" 
+                                    : "hover:bg-[var(--row-hover)] text-[var(--muted-foreground)] border-[var(--border-subtle)]"
                                 )}
                                 onClick={(e) => {
                                   e.stopPropagation()
@@ -344,10 +344,10 @@ const CertificateListView: React.FC = () => {
                               <Tooltip>
                                 <TooltipTrigger className="cursor-help">
                                   <div className="min-w-0 max-w-[210px]">
-                                    <div className="text-sm font-medium text-gray-900 truncate">
+                                    <div className="text-sm font-medium text-[var(--foreground)] truncate">
                                       {parcelAddress.line1 || '—'}
                                     </div>
-                                    <div className="text-xs text-gray-500 truncate">
+                                    <div className="text-xs text-[var(--muted-foreground)] truncate">
                                       {parcelAddress.line2}
                                     </div>
                                   </div>
@@ -355,7 +355,7 @@ const CertificateListView: React.FC = () => {
                                 <TooltipContent>
                                   <div className="max-w-xs">
                                     <p className="font-medium">{parcelAddress.line1 || '—'}</p>
-                                    <p className="text-sm text-gray-500">{parcelAddress.line2}</p>
+                                    <p className="text-sm text-[var(--muted-foreground)]">{parcelAddress.line2}</p>
                                   </div>
                                 </TooltipContent>
                               </Tooltip>
@@ -366,15 +366,15 @@ const CertificateListView: React.FC = () => {
                                 biddingStartUtc={certificate.bidding_start_utc}
                               />
                             </TableCell>
-                            <TableCell className="font-semibold text-gray-900 text-right whitespace-nowrap px-4">
+                            <TableCell className="font-semibold text-[var(--foreground)] text-right whitespace-nowrap px-4">
                               {formatCurrency(certificate.face_amount)}
                             </TableCell>
-                            <TableCell className="font-medium text-gray-900 text-right whitespace-nowrap px-4">
+                            <TableCell className="font-medium text-[var(--foreground)] text-right whitespace-nowrap px-4">
                               {formatCurrency(certificate.total_face_amount_outstanding)}
                             </TableCell>
                             <TableCell className="text-center whitespace-nowrap px-4">
                               {certificate.group_years_count ? (
-                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--badge-bg)] text-[var(--badge-fg)] border border-[var(--border-strong)]">
                                   {certificate.group_years_count}
                                 </span>
                               ) : (
@@ -390,15 +390,18 @@ const CertificateListView: React.FC = () => {
                                 <Button 
                                   variant={watchedIds.has(certificate.id) ? 'default' : 'outline'} 
                                   size="sm" 
-                                  className="h-8 w-8 p-0"
+                                  className={cn(
+                                    "h-8 w-8 p-0 ring-1 ring-[var(--border-subtle)] hover:ring-[var(--border-strong)]",
+                                    watchedIds.has(certificate.id) && "emerald-sheen text-[var(--primary-foreground)]"
+                                  )}
                                   onClick={(e) => e.stopPropagation()}
                                 >
-                                  <Eye className={`h-4 w-4 ${watchedIds.has(certificate.id) ? 'text-white' : ''}`} />
+                                  <Eye className={`h-4 w-4 ${watchedIds.has(certificate.id) ? 'text-[var(--primary-foreground)]' : ''}`} />
                                 </Button>
                                 <Button 
                                   variant="outline" 
                                   size="sm" 
-                                  className="h-8 w-8 p-0"
+                                  className="h-8 w-8 p-0 ring-1 ring-[var(--border-subtle)] hover:ring-[var(--border-strong)]"
                                   onClick={(e) => {
                                     e.stopPropagation()
                                     // Force fresh navigation by adding timestamp to prevent modal state issues
@@ -413,63 +416,63 @@ const CertificateListView: React.FC = () => {
                           
                           {/* Expanded Row with Additional Details */}
                           {isExpanded && (
-                            <TableRow className="bg-gradient-to-r from-emerald-50/80 to-jade-50/80 border-l-4 border-emerald-400">
+                            <TableRow className="bg-[var(--expanded-row-bg)] border-l-[6px] border-[var(--border-strong)]">
                               <TableCell colSpan={8} className="p-6">
                                 <div className="space-y-4">
                                   {/* Details Grid - Aligned with table columns */}
                                   <div className="grid grid-cols-8 gap-4">
                                     {/* Certificate ID - aligns with Parcel Address column */}
                                     <div className="space-y-2">
-                                      <div className="text-xs font-medium text-emerald-700 uppercase tracking-wide">Certificate ID</div>
-                                      <div className="text-sm text-gray-900 font-mono bg-white/60 px-3 py-2 rounded-md border border-emerald-200">
+                                      <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">Certificate ID</div>
+                                      <div className="text-sm text-[var(--foreground)] font-mono bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)]">
                                         {certificate.cert_id}
                                       </div>
                                     </div>
                                     
                                     {/* Parcel ID - aligns with Face Amount column */}
                                     <div className="space-y-2">
-                                      <div className="text-xs font-medium text-emerald-700 uppercase tracking-wide">Parcel ID</div>
-                                      <div className="text-sm text-gray-900 bg-white/60 px-3 py-2 rounded-md border border-emerald-200">
+                                      <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">Parcel ID</div>
+                                      <div className="text-sm text-[var(--foreground)] bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)]">
                                         {certificate.parcel_id || '—'}
                                       </div>
                                     </div>
                                     
                                     {/* Tax Year - aligns with Total Outstanding column */}
                                     <div className="space-y-2">
-                                      <div className="text-xs font-medium text-emerald-700 uppercase tracking-wide">Tax Year</div>
-                                      <div className="text-sm text-gray-900 bg-white/60 px-3 py-2 rounded-md border border-emerald-200">
+                                      <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">Tax Year</div>
+                                      <div className="text-sm text-[var(--foreground)] bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)]">
                                         {certificate.tax_year || '—'}
                                       </div>
                                     </div>
                                     
                                     {/* State - aligns with Number of Certs column */}
                                     <div className="space-y-2">
-                                      <div className="text-xs font-medium text-emerald-700 uppercase tracking-wide">State</div>
-                                      <div className="text-sm text-gray-900 bg-white/60 px-3 py-2 rounded-md border border-emerald-200">
+                                      <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">State</div>
+                                      <div className="text-sm text-[var(--foreground)] bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)]">
                                         {certificate.state || '—'}
                                       </div>
                                     </div>
                                     
                                     {/* County - aligns with Bid Count column */}
                                     <div className="space-y-2">
-                                      <div className="text-xs font-medium text-emerald-700 uppercase tracking-wide">County</div>
-                                      <div className="text-sm text-gray-900 bg-white/60 px-3 py-2 rounded-md border border-emerald-200">
+                                      <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">County</div>
+                                      <div className="text-sm text-[var(--foreground)] bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)]">
                                         {certificate.county || '—'}
                                       </div>
                                     </div>
                                     
                                     {/* Bid Count - moved from main table */}
                                     <div className="space-y-2">
-                                      <div className="text-xs font-medium text-emerald-700 uppercase tracking-wide">Bid Count</div>
-                                      <div className="text-sm text-gray-900 bg-white/60 px-3 py-2 rounded-md border border-emerald-200">
+                                      <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">Bid Count</div>
+                                      <div className="text-sm text-[var(--foreground)] bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)]">
                                         {certificate.bid_count || 0}
                                       </div>
                                     </div>
                                     
                                     {/* City - aligns with Assessed Value column */}
                                     <div className="space-y-2">
-                                      <div className="text-xs font-medium text-emerald-700 uppercase tracking-wide">City</div>
-                                      <div className="text-sm text-gray-900 bg-white/60 px-3 py-2 rounded-md border border-emerald-200">
+                                      <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">City</div>
+                                      <div className="text-sm text-[var(--foreground)] bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)]">
                                         {certificate.parcel_city || '—'}
                                       </div>
                                     </div>
@@ -481,8 +484,8 @@ const CertificateListView: React.FC = () => {
                                   {/* Second row - Owner Name gets dedicated wider space */}
                                   <div className="grid grid-cols-1 gap-4">
                                     <div className="space-y-2">
-                                      <div className="text-xs font-medium text-emerald-700 uppercase tracking-wide">Owner Name</div>
-                                      <div className="text-sm text-gray-900 bg-white/60 px-3 py-2 rounded-md border border-emerald-200">
+                                      <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">Owner Name</div>
+                                      <div className="text-sm text-[var(--foreground)] bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)]">
                                         {certificate.owner_name || '—'}
                                       </div>
                                     </div>
@@ -491,8 +494,8 @@ const CertificateListView: React.FC = () => {
                                   {/* Third row - Legal Description gets dedicated wider space */}
                                   <div className="grid grid-cols-1 gap-4">
                                     <div className="space-y-2">
-                                      <div className="text-xs font-medium text-emerald-700 uppercase tracking-wide">Legal Description</div>
-                                      <div className="text-sm text-gray-900 bg-white/60 px-3 py-2 rounded-md border border-emerald-200">
+                                      <div className="text-xs font-medium text-[var(--emerald-700)] uppercase tracking-wide">Legal Description</div>
+                                      <div className="text-sm text-[var(--foreground)] bg-white/60 px-3 py-2 rounded-md border-[var(--border-subtle)]">
                                         {certificate.legal_description || '—'}
                                       </div>
                                     </div>
@@ -519,10 +522,10 @@ const CertificateListView: React.FC = () => {
                       {/* Header */}
                       <div className="flex items-start justify-between mb-4">
                         <div className="flex-1 min-w-0">
-                          <h3 className="font-bold text-gray-900 text-lg mb-1 truncate">
+                          <h3 className="font-bold text-[var(--foreground)] text-lg mb-1 truncate">
                             {certificate.cert_id}
                           </h3>
-                          <p className="text-sm text-gray-600 truncate">
+                          <p className="text-sm text-[var(--muted-foreground)] truncate">
                             {certificate.parcel_id || 'N/A'}
                           </p>
                         </div>
@@ -532,10 +535,10 @@ const CertificateListView: React.FC = () => {
                       {/* Parcel Address */}
                       <div className="mb-4">
                         <div className="min-w-0">
-                          <p className="text-sm text-gray-900 font-medium truncate">
+                          <p className="text-sm text-[var(--foreground)] font-medium truncate">
                             {parcelAddress.line1 || '—'}
                           </p>
-                          <p className="text-xs text-gray-500 truncate">
+                          <p className="text-xs text-[var(--muted-foreground)] truncate">
                             {parcelAddress.line2}
                           </p>
                         </div>
@@ -544,76 +547,76 @@ const CertificateListView: React.FC = () => {
                       {/* Metrics Grid */}
                       <div className="grid grid-cols-2 gap-4 mb-6">
                         <div className="flex items-center space-x-3">
-                          <div className="flex items-center justify-center w-8 h-8 bg-green-100 rounded-lg">
-                            <DollarSign className="w-4 h-4 text-green-600" />
+                          <div className="flex items-center justify-center w-8 h-8 bg-[var(--emerald-100)] rounded-lg">
+                            <DollarSign className="w-4 h-4 text-[var(--emerald-700)]" />
                           </div>
                           <div>
-                            <p className="text-sm font-bold text-gray-900">
+                            <p className="text-sm font-bold text-[var(--foreground)]">
                               {formatCurrency(certificate.face_amount)}
                             </p>
-                            <p className="text-xs text-gray-600">Face Amount</p>
+                            <p className="text-xs text-[var(--muted-foreground)]">Face Amount</p>
                           </div>
                         </div>
 
                         <div className="flex items-center space-x-3">
-                          <div className="flex items-center justify-center w-8 h-8 bg-blue-100 rounded-lg">
-                            <Users className="w-4 h-4 text-blue-600" />
+                          <div className="flex items-center justify-center w-8 h-8 bg-[var(--royal-100)] rounded-lg">
+                            <Users className="w-4 h-4 text-[var(--royal-600)]" />
                           </div>
                           <div>
-                            <p className="text-sm font-bold text-gray-900">
+                            <p className="text-sm font-bold text-[var(--foreground)]">
                               {certificate.bid_count || 0}
                             </p>
-                            <p className="text-xs text-gray-600">Bid Count</p>
+                            <p className="text-xs text-[var(--muted-foreground)]">Bid Count</p>
                           </div>
                         </div>
 
                         <div className="flex items-center space-x-3">
-                          <div className="flex items-center justify-center w-8 h-8 bg-purple-100 rounded-lg">
-                            <TrendingUp className="w-4 h-4 text-purple-600" />
+                          <div className="flex items-center justify-center w-8 h-8 bg-[var(--gold-400)]/20 rounded-lg">
+                            <TrendingUp className="w-4 h-4 text-[var(--gold-600)]" />
                           </div>
                           <div>
-                            <p className="text-sm font-bold text-gray-900">
+                            <p className="text-sm font-bold text-[var(--foreground)]">
                               {formatCurrency(certificate.assessed_value)}
                             </p>
-                            <p className="text-xs text-gray-600">Assessed Value</p>
+                            <p className="text-xs text-[var(--muted-foreground)]">Assessed Value</p>
                           </div>
                         </div>
 
                         <div className="flex items-center space-x-3">
-                          <div className="flex items-center justify-center w-8 h-8 bg-orange-100 rounded-lg">
-                            <Clock className="w-4 h-4 text-orange-600" />
+                          <div className="flex items-center justify-center w-8 h-8 bg-[var(--muted)] rounded-lg">
+                            <Clock className="w-4 h-4 text-[var(--muted-foreground)]" />
                           </div>
                           <div>
-                            <p className="text-sm font-bold text-gray-900">
+                            <p className="text-sm font-bold text-[var(--foreground)]">
                               {certificate.bidding_end_utc ? 'Active' : 'N/A'}
                             </p>
-                            <p className="text-xs text-gray-600">Bidding Status</p>
+                            <p className="text-xs text-[var(--muted-foreground)]">Bidding Status</p>
                           </div>
                         </div>
 
                         {/* Total Outstanding */}
                         <div className="flex items-center space-x-3 col-span-2">
-                          <div className="flex items-center justify-center w-8 h-8 bg-indigo-100 rounded-lg">
-                            <DollarSign className="w-4 h-4 text-indigo-600" />
+                          <div className="flex items-center justify-center w-8 h-8 bg-[var(--emerald-200)] rounded-lg">
+                            <DollarSign className="w-4 h-4 text-[var(--emerald-700)]" />
                           </div>
                           <div>
-                            <p className="text-sm font-bold text-gray-900">
+                            <p className="text-sm font-bold text-[var(--foreground)]">
                               {formatCurrency(certificate.total_face_amount_outstanding)}
                             </p>
-                            <p className="text-xs text-gray-600">Total Outstanding</p>
+                            <p className="text-xs text-[var(--muted-foreground)]">Total Outstanding</p>
                           </div>
                         </div>
 
                         {/* Number of Certs */}
                         <div className="flex items-center space-x-3 col-span-2">
-                          <div className="flex items-center justify-center w-8 h-8 bg-gray-100 rounded-lg">
-                            <FileText className="w-4 h-4 text-gray-600" />
+                          <div className="flex items-center justify-center w-8 h-8 bg-[var(--badge-bg)] rounded-lg">
+                            <FileText className="w-4 h-4 text-[var(--badge-fg)]" />
                           </div>
                           <div>
-                            <p className="text-sm font-bold text-gray-900">
+                            <p className="text-sm font-bold text-[var(--foreground)]">
                               {certificate.group_years_count || '—'}
                             </p>
-                            <p className="text-xs text-gray-600">Number of Certs</p>
+                            <p className="text-xs text-[var(--muted-foreground)]">Number of Certs</p>
                           </div>
                         </div>
                       </div>
@@ -621,13 +624,20 @@ const CertificateListView: React.FC = () => {
                       {/* Actions */}
                       <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-2">
-                          <Button variant={watchedIds.has(certificate.id) ? 'default' : 'outline'} size="sm" className="h-8 w-8 p-0">
-                            <Eye className={`h-4 w-4 ${watchedIds.has(certificate.id) ? 'text-white' : ''}`} />
+                          <Button 
+                            variant={watchedIds.has(certificate.id) ? 'default' : 'outline'} 
+                            size="sm" 
+                            className={cn(
+                              "h-8 w-8 p-0 ring-1 ring-[var(--border-subtle)] hover:ring-[var(--border-strong)]",
+                              watchedIds.has(certificate.id) && "emerald-sheen text-[var(--primary-foreground)]"
+                            )}
+                          >
+                            <Eye className={`h-4 w-4 ${watchedIds.has(certificate.id) ? 'text-[var(--primary-foreground)]' : ''}`} />
                           </Button>
                           <Button 
                             variant="outline" 
                             size="sm" 
-                            className="h-8 w-8 p-0"
+                            className="h-8 w-8 p-0 ring-1 ring-[var(--border-subtle)] hover:ring-[var(--border-strong)]"
                             onClick={(e) => {
                               e.stopPropagation()
                               // Force fresh navigation by adding timestamp to prevent modal state issues
