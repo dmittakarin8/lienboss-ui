@@ -263,7 +263,7 @@ const CertificateListView: React.FC = () => {
               <div className="overflow-x-auto">
                 <Table className="min-w-[1070px]">
                   <colgroup>{columnWidths.map((w, i) => (<col key={i} className={w} />))}</colgroup>
-                  <TableHeader className="sticky top-0 z-10 bg-gray-50 shadow-sm">
+                  <TableHeader className="bg-gray-50">
                     <TableRow className="border-b border-gray-200">
                       <TableHead className="font-semibold text-gray-900 text-left w-6 px-1 bg-gray-50"></TableHead>
                       <TableHead className="font-semibold text-gray-900 text-left px-3 bg-gray-50">Parcel Address</TableHead>
@@ -293,7 +293,7 @@ const CertificateListView: React.FC = () => {
                       <TableHead className="font-semibold text-gray-900 text-center bg-gray-50">
                         <Tooltip>
                           <TooltipTrigger className="cursor-help inline-flex items-center gap-1 hover:text-blue-600 transition-colors">
-                            Number of Certs
+                            # of Certs
                             <HelpCircle className="w-4 h-4 text-gray-400 hover:text-blue-600" />
                           </TooltipTrigger>
                           <TooltipContent>
